@@ -82,3 +82,45 @@ Host direction for the plan (owner may veto): remove the operator controls and t
 **Plan**: `.agent/work-plans/issue-64/plan.md` at `044abb7`
 
 Merge origin/jazzy into the branch (no rebase), resolve node.py by taking jazzy as base and re-applying the WIP removals, moving jazzy's `_controls['range']` uses onto `_commanded_range_m`. Remove the radar surface, tvg/interference controls and `expose_gcv10_controls`; keep `build_tvg_cmd`/`build_interference_cmd`, their tests and the gcv_protocol.md rows. Update the shutdown and safety tests, verify the ControlServer state topic, build and test with counted jobs.
+
+## Plan Review
+**Status**: complete
+**When**: 2026-12-03 16:10 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Verdict**: needs-work
+
+**Issue**: #64 — garmin_sidescan: retire radar-style control panel; use marine_control only
+**Plan**: `.agent/work-plans/issue-64/plan.md` at `044abb7`
+**Branch**: `feature/issue-64`
+**Serves**: None (marine_tools keeps no goals or design document; the project is not registered, so `project_setting.sh` has no record either). In practice it removes the `marine_radar_control_msgs` dependency ahead of the driver extraction (#103).
+
+### Evaluation
+
+| Dimension | Verdict | Notes |
+|---|---|---|
+| Scope | Good | One package plus its CI line; single PR. Verified: branch is 223 behind origin/jazzy, merge base 5df5c11, branch is published (origin/feature/issue-64 = 81254ca), so merge over rebase is justified and answers the issue review's rebase recommendation. |
+| Issue alignment | Good | Every checklist item of the issue is a step (3, 4, 7, 8, transmit reconcile check in 4). The issue review's open question on builders/`expose_gcv10_controls`/protocol rows is decided (step 5, host direction). |
+| File targeting | Good | Line numbers checked against origin/jazzy `node.py` (L585, L631, L1008, L1082, L1137, `_pub_state` L495, `_controls` L434) and the tests (`test_safety.py` L117/136/163/176/194/425/455/484, `test_main_shutdown.py` L110, `test_shutdown_joins.py` L230): all match. No launch or params file in the package references `expose_gcv10_controls`. |
+| Consequences | Needs work | One cross-repo consumer of `~/state` is missing (finding 1). |
+| Principle alignment | Good | Only what's needed, A change includes its consequences (apart from finding 1), Verify before claiming (step 2's `git diff origin/jazzy -- node.py` check, step 9's topic check). Keep one current design: no design document, README updated with the code. |
+| ADR compliance | Good | ADR-0013 only (progress entries). Nothing else triggered. |
+| ROS conventions | Good | `~/set_transmit` kept; marine_control `ControlServer` stays the control surface. Its state topic is `~/control/state` (`ControlSet`, RELIABLE + VOLATILE, 1 Hz heartbeat; `marine_control_py/control_server.py` L70, L118, heartbeat_period_s 1.0), which is what the WIP `verify_range_scale.py` reads, so step 9's name check is confirmed here. |
+
+### Findings
+
+1. **[Consequences]** (must-fix) — The BizzyBoat recording list records the topic being removed and not its replacement: `unh_echoboats_project11` `bizzyboat_project11/config/bizzyboat.yaml` L952 lists `/bizzy/sensors/sidescan/garmin_sidescan/state`, and no `.../garmin_sidescan/control/state` is recorded. After this change new bags carry no commanded range at all, so the `verify_range_scale.py` overlay that step 9 keeps (now reading `control/state`) is empty on new bags too, not only on past ones. Add a Consequences row for that repository (swap `state` for `control/state` in the record list) and track it as a companion change named in the merge-order note next to rqt_operator_tools#82.
+2. **[Principle alignment / ROS conventions]** (must-fix) — Step 10's job count does not bound the build: `MAKEFLAGS=-j4` limits make inside one package, not colcon's parallel workers. `build.sh` forwards `"$@"` to `colcon build`, so name the count there (`./build.sh --parallel-workers 2`, optionally `--packages-up-to garmin_sidescan`). Run `build.sh` before `test.sh`: `test.sh` builds with no job count when `install/` is missing.
+3. **[Principle alignment]** (suggestion) — Make step 6's new test concrete and behavioural: the commanded-range path is already covered by the updated L425/455/484 cases; for "no radar surface", a check that importing `garmin_sidescan.node` does not import `marine_radar_control_msgs` (fresh interpreter) is simpler than asserting on publishers of a stub node, which tests framework glue.
+4. **[File targeting]** (suggestion) — In `test_safety.py`, the stub's `_commanded_range_m` needs a known start value (for example 0.0) so the failure-path assertions at L176/L194 (`'range' not in node._controls`) become "unchanged from the start value", not "attribute missing".
+5. **[Issue alignment]** (suggestion) — The WIP comment in `_publish_tx_state` says the panel learns transmit state "on the next reconcile tick"; the ControlServer also republishes on its own 1 Hz heartbeat. Check the comment against jazzy's `_reconcile_transmit_param` (0.5 s timer, L510) when resolving the merge so it states what actually happens.
+6. **[Record]** (suggestion) — The `## Plan Authored` entry's `**When**` carries `-04:00`; local time in December is `-05:00`.
+
+### Summary
+
+A sound, well-verified plan: the merge strategy, the node.py resolution rule and every jazzy site and test line it names check out, and the host direction on the TVG/interference encoders and protocol rows is carried through. Two amendments before implementation: the BizzyBoat recording list consequence, and a real job count for the build.
+
+### Recommended Actions
+
+- [ ] Add a Consequences row and merge-order note for the BizzyBoat record list (`unh_echoboats_project11` `bizzyboat_project11/config/bizzyboat.yaml` L952: replace `.../garmin_sidescan/state` with `.../garmin_sidescan/control/state`), tracked as a companion change.
+- [ ] Change step 10 to `./build.sh --parallel-workers 2` (then `./test.sh --parallel-workers 2`), build first.
+- [ ] Optional: tighten the new test (finding 3) and the stub start value (finding 4); fix the comment (finding 5) during the merge.
