@@ -62,3 +62,15 @@ issue: 64
 - [ ] Decide in the plan what happens to the now-unused `build_tvg_cmd` / `build_interference_cmd`, their tests, `expose_gcv10_controls` and the `docs/gcv_protocol.md` rows (remove, or keep the protocol docs and drop only the node wiring).
 - [ ] Verify the `ControlServer` state topic name that `verify_range_scale.py` now subscribes to, and that `_reconcile_transmit_param` and the status heartbeat still reflect transmit state without the mirror (the issue's own checklist item).
 - [ ] Coordinate merge order with rolker/rqt_operator_tools#82.
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-03 16:05 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: host (the issue body already decides scope; every open action is how-to, not goal)
+**After**: issue-actions
+**Decision**: proceed
+
+The issue's own Decision section drops the tvg/interference operator controls (GCV-10-only, the deployed unit is a GCV-20) and keeps transmit + range_m via marine_control. The five open actions are mechanism for the plan: re-apply the 2026-11-12 WIP (81254ca) onto current origin/jazzy and resolve node.py by hand; move jazzy's _controls['range'] uses (incl. derive_sample_rate) to the commanded range; update the shutdown tests and test_safety.py; verify the ControlServer state topic for tools/verify_range_scale.py and that the transmit reconcile and heartbeat hold; note merge order with rolker/rqt_operator_tools#82 (inline waterfall panel), which lands close to this one.
+
+Host direction for the plan (owner may veto): remove the operator controls and the expose_gcv10_controls parameter if it gates only them; keep the protocol knowledge (docs/gcv_protocol.md TVG/interference rows, and the command builders if they are pure protocol encoders with their own tests), since the driver is moving to its own repository (#103) where the protocol notes are part of what it carries.
