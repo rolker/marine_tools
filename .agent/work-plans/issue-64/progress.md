@@ -74,3 +74,11 @@ issue: 64
 The issue's own Decision section drops the tvg/interference operator controls (GCV-10-only, the deployed unit is a GCV-20) and keeps transmit + range_m via marine_control. The five open actions are mechanism for the plan: re-apply the 2026-11-12 WIP (81254ca) onto current origin/jazzy and resolve node.py by hand; move jazzy's _controls['range'] uses (incl. derive_sample_rate) to the commanded range; update the shutdown tests and test_safety.py; verify the ControlServer state topic for tools/verify_range_scale.py and that the transmit reconcile and heartbeat hold; note merge order with rolker/rqt_operator_tools#82 (inline waterfall panel), which lands close to this one.
 
 Host direction for the plan (owner may veto): remove the operator controls and the expose_gcv10_controls parameter if it gates only them; keep the protocol knowledge (docs/gcv_protocol.md TVG/interference rows, and the command builders if they are pure protocol encoders with their own tests), since the driver is moving to its own repository (#103) where the protocol notes are part of what it carries.
+
+## Plan Authored
+**Status**: complete
+**When**: 2026-12-03 16:20 -04:00
+**By**: Claude Code Agent (claude-sonnet-5-5)
+**Plan**: `.agent/work-plans/issue-64/plan.md` at `044abb7`
+
+Merge origin/jazzy into the branch (no rebase), resolve node.py by taking jazzy as base and re-applying the WIP removals, moving jazzy's `_controls['range']` uses onto `_commanded_range_m`. Remove the radar surface, tvg/interference controls and `expose_gcv10_controls`; keep `build_tvg_cmd`/`build_interference_cmd`, their tests and the gcv_protocol.md rows. Update the shutdown and safety tests, verify the ControlServer state topic, build and test with counted jobs.
