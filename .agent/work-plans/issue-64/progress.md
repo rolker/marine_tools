@@ -124,3 +124,15 @@ A sound, well-verified plan: the merge strategy, the node.py resolution rule and
 - [ ] Add a Consequences row and merge-order note for the BizzyBoat record list (`unh_echoboats_project11` `bizzyboat_project11/config/bizzyboat.yaml` L952: replace `.../garmin_sidescan/state` with `.../garmin_sidescan/control/state`), tracked as a companion change.
 - [ ] Change step 10 to `./build.sh --parallel-workers 2` (then `./test.sh --parallel-workers 2`), build first.
 - [ ] Optional: tighten the new test (finding 3) and the stub start value (finding 4); fix the comment (finding 5) during the merge.
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-03 16:11 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: host (plan review needs-work with two must-fixes; revise is the host's answer at plan)
+**After**: plan
+**Decision**: revise
+
+Must-fixes for plan-task to take in: (1) add a Consequences row and companion change for unh_echoboats_project11 bizzyboat_project11/config/bizzyboat.yaml L952: record .../garmin_sidescan/control/state in place of .../garmin_sidescan/state, named in the merge-order note beside rolker/rqt_operator_tools#82; (2) step 10: ./build.sh --parallel-workers 2 (optionally --packages-up-to garmin_sidescan) with MAKEFLAGS=-j4, build before test.sh. Take the four suggestions too where cheap.
+
+Parked: the owner asked to start nothing new on 2026-12-03 (end of session); plan-task is the next dispatch on resume.
