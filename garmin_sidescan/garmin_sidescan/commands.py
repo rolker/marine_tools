@@ -40,13 +40,21 @@ def _frame(payload):
 
 
 def build_tvg_cmd(level):
-    """Build a TVG command frame for level 0..3 (off/low/medium/high)."""
+    """
+    Build a TVG command frame for level 0..3 (off/low/medium/high).
+
+    Not wired to any control (GCV-10 only; unused on GCV-20).
+    """
     level = max(0, min(3, int(level)))
     return _frame(bytes([0x01, 0x07, 0x07, 0x01, 0x02, 0x01, 0x00, 0x89, 0x01, level]))
 
 
 def build_interference_cmd(level):
-    """Build an interference-rejection frame for level 0..3."""
+    """
+    Build an interference-rejection frame for level 0..3.
+
+    Not wired to any control (GCV-10 only; unused on GCV-20).
+    """
     level = max(0, min(3, int(level)))
     return _frame(bytes([0x01, 0x07, 0x07, 0x01, 0x02, 0x01, 0x00, 0xa1, 0x01, level]))
 

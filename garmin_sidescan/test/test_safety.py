@@ -4,6 +4,8 @@ Unit tests for the transmit-state rule.
 The critical invariant: a transmit-OFF command whose TCP send FAILED must not
 be recorded as OFF, or the sonar could keep pinging while everything reports OFF.
 """
+import subprocess
+import sys
 import threading
 import types
 
@@ -528,3 +530,23 @@ def test_emit_ping_skips_implausible_nadir_values():
     # degenerate: non-positive v1 -> skipped
     GarminSidescanNode._emit_ping(node, ScanLine(2, b'xx', stamp, sub(0.0, 21.0), 16))
     assert len(published) == 1
+
+
+# ----- control surface: marine_control only (issue #64) --------------------
+
+def test_node_import_does_not_load_radar_control_msgs():
+    """
+    Importing the node module must not pull in marine_radar_control_msgs.
+
+    The radar-style control surface is retired; marine_control is the only
+    control surface. A fresh interpreter is needed because another test in
+    this session could have imported the package already. It inherits the
+    test environment (no -I), since PYTHONPATH carries rclpy and this package.
+    """
+    code = (
+        'import sys\n'
+        'import garmin_sidescan.node\n'
+        "sys.exit(1 if 'marine_radar_control_msgs' in sys.modules else 0)\n")
+    result = subprocess.run(
+        [sys.executable, '-c', code], capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stdout + result.stderr

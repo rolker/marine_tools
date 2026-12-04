@@ -103,9 +103,10 @@ launch override reach the same controls.)
 | transmit | `transmit` | bool | — | holds the **actual** transmit state, reconciled from the device by a 0.5 s timer so the panel never lies |
 | range | `range_m` | float (m) | `range_min_m`..`range_max_m` | display range; `0` leaves the device default at startup |
 
-The TCP command protocol also supports TVG / interference frames (see
-`commands.py`), but these are GCV-10-derived and unverified on the GCV-20 (TVG is
-display-side there), so they are **not** exposed as operator controls.
+The TCP command protocol also supports TVG / interference frames. These are
+GCV-10 only (TVG is display-side on the GCV-20), so they are **not** exposed as
+operator controls; `commands.py` keeps their encoders, with byte-exact tests, as
+protocol knowledge, wired to nothing.
 
 ## Transmit safety
 

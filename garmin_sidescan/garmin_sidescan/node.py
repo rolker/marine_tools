@@ -614,8 +614,7 @@ class GarminSidescanNode(Node):
 
     def _request_transmit(self, on):
         """
-        Guarded transmit request shared by the ~/set_transmit service and the
-        transmit parameter.
+        Guarded transmit request shared by ~/set_transmit and `transmit`.
 
         The return reflects the actual resulting transmit state, not merely
         that a command was attempted: a failed ON send reports failure, and a
