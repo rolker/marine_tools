@@ -315,3 +315,20 @@ No GitHub reviews or conversation comments on the PR (no Copilot review requeste
 **Decision**: address
 
 Fix the three open suggestions of the Integrated Review at 8ea5cee: S1 tools/README.md:32 overlay label (the range_m value on control/state, not the commanded range; a failed startup send shows the launch value); S2 README.md:106 transmit wording (a failed ON keeps the previous state) and the node.py:353-355 comment (_on_status reads the status frame for the diagnostic); S3 README.md:54 TVG line contradicts "GCV-10 only". The deferred startup-range item stays deferred for the owner's follow-up issue.
+
+## Implementation
+**Status**: complete
+**When**: 2026-12-04 09:08 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+
+**PR**: #105 at `2d47ed2`
+**Addressed**: Integrated Review at `a99de07` (2026-12-04 09:05 -05:00)
+**Commits**: 4bb77bf, 0e4cf5e, 2d47ed2
+
+Each sentence checked against node.py and commands.py: the overlay reads the `range_m` item of `control/state` (verify_range_scale.py:133); `transmit_state_after` returns `prior` on a failed ON; `_on_status` sets `_device_transmitting`, used only by the transmit diagnostic; commands.py marks the TVG and interference encoders GCV-10 only. Build: `Summary: 1 package finished` (stderr is the usual setuptools pytest-repeat egg warning). Tests: `Summary: 98 tests, 0 errors, 0 failures, 0 skipped` (flake8 and pep257 included). The four review-* scratch files stay untracked.
+
+### Actions
+- [x] tools README overlay labelled as the `range_m` value advertised on `control/state`, noting it shows the launch value after a failed startup send — `garmin_sidescan/tools/README.md:31-33`
+- [x] transmit row now "tracked transmit state (a failed OFF reads on, a failed ON keeps the previous state) ... not taken from the device status frame"; node.py comment says the status frame is not used for this parameter and `_on_status` reads it only for the transmit diagnostic — `garmin_sidescan/README.md:106`, `garmin_sidescan/garmin_sidescan/node.py:353-357`
+- [x] README overview TCP line now "transmit/range on both generations; TVG/interference GCV-10 only" — `garmin_sidescan/README.md:54-55`
+- [x] startup range send vs operator `range_m`, no range reconcile — `garmin_sidescan/garmin_sidescan/node.py:565` (deferred: predates the branch; parked for the owner-approved follow-up issue, unchanged this pass)
