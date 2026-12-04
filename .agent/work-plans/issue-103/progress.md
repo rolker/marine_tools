@@ -69,3 +69,20 @@ Stage A (local only): subtree-split into a scratch clone, package at the repo ro
 - **Ordering**: gate 1 then stage B is right. Add: the gitcloud mirror must exist before the OPERATOR and BOAT manifest PRs merge, and all three manifests must merge before the marine_tools removal PR merges (BizzyBoat's sidescan_launch.py needs the package by name).
 - **Interim CI**: acceptable. The new repo has no CI between gate 1 and the owner adding ci.yml. Nothing downstream depends on it and the build/test is proven in scratch first. State it in the gate 1 hand-off so it is not forgotten.
 - **Q1 facts for the owner**: garmin_sidescan package.xml: maintainer Roland Arsenault, BSD-3-Clause. imagenex_deltat: maintainer Roland Arsenault, Apache-2.0. edgetech_sonar: maintainer Roland Arsenault, license BSD. Neither driver repo has a LICENSE file. manda_coverage uses Roland Arsenault in its LICENSE (per the plan). Every maintainer field carries Roland, none names UNH. The choice stays with the owner. Note that the other two drivers are Apache-2.0 and BSD, so BSD-3-Clause is consistent with this package.
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 13:49 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: host (plan review: approve; must-fix is mechanical and folded into Stage A), with the owner's answer on Q1
+**After**: plan
+**Decision**: proceed
+
+- Q1, owner (2026-12-04): the LICENSE copyright holder is "University of New Hampshire".
+- Fold in from the plan review:
+  - builds use `MAKEFLAGS=-j4 colcon build --parallel-workers 2`;
+  - scrub BizzyBoat text from the reusable repo (README L95, L271, xacro comments, AGENTS.md, launch);
+  - add a grep for bizzy/macors/echoboat to Stage A's checks; links to unh_echoboats_project11 as a worked example are fine;
+  - the xacro default name must match the driver's default frame_id `garmin_sidescan`.
+- Ordering for stage B: the gitcloud mirror exists before the OPERATOR and BOAT manifest PRs merge; all three manifests merge before the marine_tools removal PR.
+- Stage A only. Nothing outward until owner gate 1.
