@@ -433,3 +433,13 @@ Third triage, after the cold read at `eb310f6` (changes-requested) and its round
 ### Findings
 
 ### False positives
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 09:23 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: owner
+**After**: merge
+**Decision**: merge
+
+Owner's answer: "Merge". Shown with: no open findings; Codex cold read done (eb310f6) and its fix approved (6a0298d); CI success on the code head c4bd171 (later commits are progress records only); companion changes in unh_echoboats_project11 (bizzyboat.yaml L952, record_sidescan_debug.sh L40/L49) and rqt_operator_tools#82 named as follow-ons.
