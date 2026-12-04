@@ -184,3 +184,16 @@ Both earlier must-fixes are closed, and the suggestions taken in are correct. Th
 
 - [ ] Step 6: run the fresh-interpreter import check with `sys.executable` and the inherited environment (no `-I`), and assert exit 0.
 - [ ] Step 10: `./test.sh --parallel-workers 2 --packages-select garmin_sidescan`, or build the whole workspace instead of `--packages-up-to`.
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 08:49 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: host (second plan review: both earlier must-fixes closed; the two new must-fixes are one-line, mechanical test-command corrections with the fix stated and verified by the reviewer, so they go into the implement handoff as directions instead of a third plan round)
+**After**: plan
+**Decision**: proceed
+
+Directions for the implement pass, from the Plan Review at 6ed194d:
+- M1 (step 6 test): do not run the fresh-interpreter check with `python -I`: -I drops PYTHONPATH, where the ROS underlay and build overlay put rclpy and garmin_sidescan (reviewer confirmed `python3 -I -c "import rclpy"` fails with jazzy sourced). Run it with `sys.executable` and no -I, inheriting the test environment, and assert exit 0.
+- M2 (step 10 test command): the build covers only garmin_sidescan, so test only it: `./test.sh --parallel-workers 2 --packages-select garmin_sidescan` (after `MAKEFLAGS=-j4 ./build.sh --parallel-workers 2 --packages-up-to garmin_sidescan`).
+Record nit: the revision's `## Plan Authored` **When** (2026-12-04 09:00 -05:00) is a placeholder, later than the review at 08:49; left as is.
