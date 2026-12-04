@@ -104,7 +104,7 @@ reverted by the reconcile timer to the driver's own transmit state.
 | Control | Parameter | Type | Range | Notes |
 |---------|-----------|------|-------|-------|
 | transmit | `transmit` | bool | — | mirrors the driver's last commanded transmit state (a failed OFF still reads as on), reconciled by a 0.5 s timer; not read from the device status frame — a disagreement with that frame is a WARN on the `garmin_sidescan: transmit` diagnostic |
-| range | `range_m` | float (m) | `range_min_m`..`range_max_m` | display range; `0` leaves the device default at startup |
+| range | `range_m` | float (m) | `range_min_m`..`range_max_m` | display range; `0` leaves the device default at startup. At runtime a value outside `range_min_m`..`range_max_m` (0 included) is rejected, not clamped as the old radar-style control did, and so is a change whose range command fails to send |
 
 The TCP command protocol also supports TVG / interference frames. These are
 GCV-10 only (TVG is display-side on the GCV-20), so they are **not** exposed as
