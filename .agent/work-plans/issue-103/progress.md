@@ -34,3 +34,18 @@
 - [ ] Plan: decide on #87 (resolve first, or let the new repository carry its own `.repos`); the launch example needs a static transform.
 - [ ] Plan: a drawing for power and mounting does not exist; say whether to create one or ship text and a photo.
 - [ ] Plan: history-preserving extraction (e.g. filter-repo of `garmin_sidescan/`) is one step, owner-gated like the rest.
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 13:39 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: host (mechanism only; scope unchanged; owner may veto)
+**After**: issue-actions
+**Decision**: proceed
+
+Host answers to the review's open actions:
+- Frame description: copy sidescan.xacro into the new repo, as the issue's "Moves to the new repository" list says. BizzyBoat switching to it is the follow-on change, done separately.
+- #87 (ci_local cannot attest: no upstream.repos): the new repo ships its own .repos with marine_control and marine_acoustic_msgs. #87 stays on marine_tools for what remains there; the radar dependency is already gone.
+- Power/mounting drawing: README text now; the drawing is parked for the owner (it needs his photos or hardware details).
+- History-preserving extraction: `git subtree split --prefix=garmin_sidescan` (git-filter-repo is not installed; no bare pip).
+- Drop #64 from the transfer list (closed); transfer #22, #23, #32, #81.
