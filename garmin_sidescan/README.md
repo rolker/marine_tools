@@ -56,6 +56,32 @@ GCV-10 only) — the path this driver uses, sidestepping CDP. With `debug_raw` o
 captures the `:50050` and `:51000` streams so a wet run is fully re-decodable
 offline (e.g. to pin the depth-field encoding).
 
+### Connecting a computer to the Marine Network
+
+Don't plug a computer's network port straight into a GCV or chartplotter
+port. Put a Garmin **Marine Network PoE isolation coupler (010-10580-10)**
+between the Marine Network and the non-Garmin device.
+
+The GCV-10 and GCV-20 are legacy Garmin Marine Network devices (RJ45 ports).
+Legacy Marine Network cables use two twisted pairs for data and two for a
+power-on signal (Garmin, *Technical Reference for Garmin BlueNet Network
+Technology*, Dec 2023, p. 1). The cables are crossovers with all four pairs
+populated: orange and green (pins 1/2, 3/6) swap between the two ends, while
+blue (4/5) and brown (7/8) run straight through (Garmin, *Marine Ethernet
+Installation Instructions*, 190-00489-00). The power-on pairs are the hardware
+enable mentioned above, and they are why every GCV port goes dead when the
+chartplotter is unplugged.
+
+Garmin requires the isolation coupler when an IP camera connects to a legacy
+Marine Network chartplotter or GMS 10 switch, and warns that leaving it out
+"can damage the Garmin devices, the camera, or both" (same reference, p. 11).
+A computer's network port is not a PoE device, but it may still disturb the
+power-on pairs. A gigabit port uses all four pairs, while 100 Mbit uses only
+the two data pairs. We have seen a gigabit port fail to work plugged into a
+GCV where another host's port worked. Gigabit driving the power-on pairs is
+the likely cause, but this has not been confirmed. To check, force the port to
+100 Mbit (`ethtool -s <if> speed 100 duplex full autoneg off`) and retry.
+
 ## Topics
 
 Published (relative to the node namespace):
