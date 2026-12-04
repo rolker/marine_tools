@@ -216,9 +216,9 @@ revisited.
 
 #### What the sonar stamp means: `--stamp-to-transmit-offset`
 
-The `garmin_sidescan` driver stamps each ping with the host's receive time
-of its first packet, not with the time the ping was transmitted (see
-"Timestamp" in `garmin_sidescan/README.md`). The ping was sent a little
+The [`garmin_sidescan`](https://github.com/rolker/garmin_sidescan) driver stamps each ping with the
+host's receive time of its first packet, not with the time the ping was
+transmitted (see "Timestamps and time sync" in that repo's `README.md`). The ping was sent a little
 earlier, and the boat moved in between. The offset says how much earlier,
 in seconds: the pose is looked up at `stamp - offset`. The default is 0, so
 nothing changes unless you set it. Negative values are allowed; only a

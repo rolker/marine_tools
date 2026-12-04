@@ -76,9 +76,10 @@ and the other per-beam arrays, so all of them are always the same length —
 **The M3 is uncharacterised.** No sourced beamwidth figure for it exists — not
 in a datasheet on hand, not anywhere in this workspace — so the fields are left
 **empty** rather than stamped with a guess. That is deliberate, and it is the
-same convention `garmin_sidescan` uses for its GCV-10 generation: a wrong
-beamwidth stamped confidently is worse than an absent one, because absence is
-handled explicitly by the consumer and a wrong number silently is not. An empty
+same convention [`garmin_sidescan`](https://github.com/rolker/garmin_sidescan)
+uses for its GCV-10 generation: a wrong beamwidth stamped confidently is
+worse than an absent one, because absence is handled explicitly by the
+consumer and a wrong number silently is not. An empty
 field makes the CUBE error model fall back to its own generic `Device`
 beamwidth; the fields are never zero-filled.
 

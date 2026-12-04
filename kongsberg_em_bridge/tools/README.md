@@ -23,7 +23,8 @@ gabby COM3 ──null-modem──> mercat COM1 ──[this relay]──> M3 head
 
 Runs on the Windows host wired to the M3's isolated link (mercat: boat LAN
 `192.168.20.8` + isolated NIC `192.168.1.8`). Modeled on the
-`garmin_sidescan` Marine-Network proxy (`.NET` stdlib only, no Python).
+[`garmin_sidescan`](https://github.com/rolker/garmin_sidescan) Marine-Network proxy (`.NET` stdlib
+only, no Python).
 
 | File | Purpose |
 |------|---------|

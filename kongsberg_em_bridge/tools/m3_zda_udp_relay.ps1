@@ -24,8 +24,9 @@
     the M3 topside software must not also be reading COM1 while this runs.
 
     Companion to the kongsberg_em_bridge ROS 2 driver (M3 .all decode). Models
-    the garmin_sidescan proxy pattern (../../garmin_sidescan/tools/
-    garmin_marine_network_proxy.ps1): .NET stdlib only, no Python, no modules.
+    the garmin_sidescan proxy pattern (tools/garmin_marine_network_proxy.ps1
+    in https://github.com/rolker/garmin_sidescan): .NET stdlib only, no Python,
+    no modules.
 
 .PARAMETER ComPort
     Serial port the ZDA arrives on (default COM1).
