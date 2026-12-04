@@ -144,3 +144,43 @@ Parked: the owner asked to start nothing new on 2026-12-03 (end of session); pla
 **Plan**: `.agent/work-plans/issue-64/plan.md` at `b4a09b2` (revision of `044abb7`)
 
 Revised per the plan review and host checkpoint. Added a Consequences row and a companion change for `unh_echoboats_project11` `bizzyboat_project11/config/bizzyboat.yaml` L952 (verified; record `.../garmin_sidescan/control/state` in place of `.../state`), named in the merge-order note beside rolker/rqt_operator_tools#82. Step 10 now builds first with `MAKEFLAGS=-j4 ./build.sh --parallel-workers 2 --packages-up-to garmin_sidescan`, then `./test.sh --parallel-workers 2`. Took the suggestions: a fresh-interpreter "no `marine_radar_control_msgs` import" test, a 0.0 start value for the stub's `_commanded_range_m`, a step to correct the `_publish_tx_state` comment against `_reconcile_transmit_param` (0.5 s) and the 1 Hz ControlServer heartbeat, and the -05:00 offset.
+
+## Plan Review
+**Status**: complete
+**When**: 2026-12-04 08:49 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Verdict**: needs-work
+
+**Issue**: #64 — garmin_sidescan: retire radar-style control panel; use marine_control only
+**Plan**: `.agent/work-plans/issue-64/plan.md` at `b4a09b2`
+**Branch**: `feature/issue-64`
+**Serves**: None (marine_tools keeps no goals or design document). In practice it removes the `marine_radar_control_msgs` dependency, step one of moving the driver into its own repo (#103).
+
+Second review, of the revision `b4a09b2` against the first review at `044abb7`.
+
+### Evaluation
+
+| Dimension | Verdict | Notes |
+|---|---|---|
+| Scope | Good | Unchanged by the revision; single PR. |
+| Issue alignment | Good | Prior suggestion 5 taken (step 4 rewords the `_publish_tx_state` comment). The new wording checks out: jazzy `_reconcile_transmit_param` calls `self._control_server.publish_state()` (node.py L746-747) on the change, and `ControlServer` has a 1 s heartbeat. |
+| File targeting | Good | Prior suggestion 4 taken (stub `_commanded_range_m = 0.0`, failure-path asserts read "unchanged from 0.0"). |
+| Consequences | Good | Prior must-fix 1 closed: new row and step 11 companion note for `unh_echoboats_project11` `bizzyboat_project11/config/bizzyboat.yaml` L952; re-verified, that line is `/bizzy/sensors/sidescan/garmin_sidescan/state`. |
+| Principle alignment | Needs work | Prior must-fix 2 closed for the build (`MAKEFLAGS=-j4 ./build.sh --parallel-workers 2 --packages-up-to garmin_sidescan`; `build.sh` forwards `"$@"` to `colcon build`, build before test). The revision introduced two defects (findings 1, 2). |
+| ADR compliance | Good | ADR-0013 only. |
+| ROS conventions | Good | Unchanged; `control/state` topic confirmed in the first review. |
+
+### Findings
+
+1. **[Principle alignment]** (must-fix) — Step 6's new test uses `python -I -c`. `-I` ignores `PYTHONPATH`, which is where ROS and the colcon overlay put `rclpy` and `garmin_sidescan`: checked here, with jazzy sourced `python3 -I -c "import rclpy"` raises `ModuleNotFoundError`. The test would fail on import, or pass without checking anything if it only reads the subprocess output. Use `sys.executable` without `-I`, inheriting the test environment, and assert the subprocess exits 0.
+2. **[Principle alignment]** (must-fix) — Step 10 builds only `--packages-up-to garmin_sidescan`, then runs `./test.sh --parallel-workers 2`, which runs `colcon test` on every package under `sensors_ws/src` (bag_analysis, kongsberg_em_bridge, marine_tools, sound_speed_bridge, zda_serial_bridge too). `install/` does not exist in this package worktree yet, so those packages stay unbuilt, and colcon-cmake's test step asserts the build directory exists, so the ament_cmake `marine_tools` package errors. Scope the test the same way (`./test.sh --parallel-workers 2 --packages-select garmin_sidescan`), or drop `--packages-up-to` from the build. (The first review offered `--packages-up-to` as an option without making this point.)
+3. **[Record]** (nit) — The revision's `## Plan Authored` `**When**` (2026-12-04 09:00 -05:00) is a placeholder, not a clock reading; it is later than this review (08:49).
+
+### Summary
+
+Both earlier must-fixes are closed, and the suggestions taken in are correct. The revision added two small defects of its own, both in commands an implementer would run as written: the `-I` flag in the new test and the test step's scope. Each is a one-line change. The host may make it in the plan, or pass it to the implement dispatch, without another plan round.
+
+### Recommended Actions
+
+- [ ] Step 6: run the fresh-interpreter import check with `sys.executable` and the inherited environment (no `-I`), and assert exit 0.
+- [ ] Step 10: `./test.sh --parallel-workers 2 --packages-select garmin_sidescan`, or build the whole workspace instead of `--packages-up-to`.
