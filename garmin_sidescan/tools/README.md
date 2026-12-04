@@ -29,10 +29,11 @@ sub-header **v2 display range** (the scale the driver publishes via
 `sample_rate`, issue #35) with byte-13 bracket transitions marked, the
 down-look **v1 bottom range** (published as `nadir_depth`, issue #16), and —
 for before/after comparison — the implied range actually recorded in the bag's
-`sonar_image_*` messages plus the commanded range, read from the `range_m` item
-of the driver's marine_control `control/state` topic. Bags recorded before the
-marine_control migration have no `control/state`, so that overlay is omitted for
-them.
+`sonar_image_*` messages plus the `range_m` value advertised on the driver's
+marine_control `control/state` topic (the parameter value: after a failed
+startup range send it shows the launch value, not a range the sonar took).
+Bags recorded before the marine_control migration have no `control/state`, so
+that overlay is omitted for them.
 Interactive matplotlib window by default (zoom into the auto-range
 transitions); `--out FILE` renders a PNG headless.
 
