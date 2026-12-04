@@ -4,10 +4,13 @@ Unit tests for the transmit-state rule.
 The critical invariant: a transmit-OFF command whose TCP send FAILED must not
 be recorded as OFF, or the sonar could keep pinging while everything reports OFF.
 """
+import socket
 import subprocess
 import sys
 import threading
+import time
 import types
+from unittest.mock import patch
 
 from diagnostic_msgs.msg import DiagnosticStatus
 from garmin_sidescan.decode import FH, SH
@@ -21,6 +24,8 @@ from garmin_sidescan.node import (
     temperature_publish_due,
     transmit_state_after,
 )
+from marine_control_interfaces.msg import ControlItem
+import rclpy
 
 
 def test_imagery_diag_level():
@@ -550,3 +555,55 @@ def test_node_import_does_not_load_radar_control_msgs():
     result = subprocess.run(
         [sys.executable, '-c', code], capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+class _QuietSocket:
+    """Multicast socket stand-in: every read times out, as on a silent network."""
+
+    def recvfrom(self, _bufsize):
+        """Wait briefly, then time out like the real socket's 1.0 s timeout."""
+        time.sleep(0.05)
+        raise socket.timeout()
+
+    def close(self):
+        """Nothing to release."""
+
+
+def test_node_exposes_transmit_and_range_only_through_marine_control():
+    """
+    The constructed node offers transmit and range_m on the marine_control panel.
+
+    The ControlSet it publishes is what rqt_marine_control renders, so it must
+    carry both controls with their types, units and range bounds. The retired
+    radar-style endpoints (~/state publisher, ~/change_state subscription) must
+    not be created. The sockets and TCP sends are faked; no device is needed.
+    """
+    rclpy.init()
+    try:
+        with patch.object(GarminSidescanNode, '_open_mcast',
+                          lambda _self, _group, _port: _QuietSocket()), \
+                patch.object(GarminSidescanNode, '_send', lambda _self, _data: True):
+            node = GarminSidescanNode()
+            try:
+                controls = node._control_server.build_control_set()
+                items = {item.name: item for item in controls.items}
+                assert sorted(items) == ['range_m', 'transmit']
+                assert items['transmit'].type == ControlItem.TYPE_BOOL
+                assert items['transmit'].group == 'sonar'
+                assert items['range_m'].type == ControlItem.TYPE_FLOAT
+                assert items['range_m'].units == 'm'
+                assert items['range_m'].group == 'sonar'
+                assert items['range_m'].max_value == float(
+                    node.get_parameter('range_max_m').value)
+
+                ns = node.get_fully_qualified_name()
+                published = {pub.topic_name for pub in node.publishers}
+                subscribed = {sub.topic_name for sub in node.subscriptions}
+                assert f'{ns}/control/state' in published
+                assert f'{ns}/control/change' in subscribed
+                assert f'{ns}/state' not in published
+                assert f'{ns}/change_state' not in subscribed
+            finally:
+                node.destroy_node()
+    finally:
+        rclpy.try_shutdown()
