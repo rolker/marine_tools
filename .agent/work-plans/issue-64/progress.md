@@ -305,3 +305,13 @@ No GitHub reviews or conversation comments on the PR (no Copilot review requeste
 - [x] (suggestion, Local Review (Pre-Push) @ 6727937) startup thread's range send can overwrite an operator `range_m` set during the ~0.9 s OFF repeats; also the `range_m` parameter keeps the launch value when the startup send fails, with no reconcile like `transmit` has — `garmin_sidescan/garmin_sidescan/node.py:565` (deferred: predates the branch; host parked it for a follow-up issue the owner approves)
 
 ### False positives
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 09:06 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: host (findings: three verified wording suggestions, each a one-line doc or comment fix; address is the host's answer, merging past them is the owner's)
+**After**: findings
+**Decision**: address
+
+Fix the three open suggestions of the Integrated Review at 8ea5cee: S1 tools/README.md:32 overlay label (the range_m value on control/state, not the commanded range; a failed startup send shows the launch value); S2 README.md:106 transmit wording (a failed ON keeps the previous state) and the node.py:353-355 comment (_on_status reads the status frame for the diagnostic); S3 README.md:54 TVG line contradicts "GCV-10 only". The deferred startup-range item stays deferred for the owner's follow-up issue.
