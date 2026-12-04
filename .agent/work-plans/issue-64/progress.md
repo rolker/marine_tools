@@ -274,3 +274,13 @@ Round 1 findings closed: M1 (tools README names `control/state` `range_m`), M2 (
 - [ ] (suggestion) tools README calls the overlay "the commanded range", but it is the `range_m` parameter: after a failed startup send it shows the launch value while `_commanded_range_m` stays 0 (Codex reproduced; Gemini, Claude adversarial concur); say "the `range_m` value advertised on `control/state`" or similar — `garmin_sidescan/tools/README.md:32`
 - [ ] (suggestion) transmit wording: README row says "last commanded" state, wrong after a failed ON (reads off); node.py comment says the status frame "is not read here", but `_on_status` reads it for the diagnostic; say "tracked transmit state (failed OFF reads on, failed ON reads off)" and "not used for this parameter" — `garmin_sidescan/README.md:106`, `garmin_sidescan/garmin_sidescan/node.py:353`
 - [ ] (suggestion) README overview still says the TCP frames are "transmit/range/TVG; works on both generations", now contradicting the operator section's "GCV-10 only" for TVG (pre-existing line, contradiction sharpened by the branch) — `garmin_sidescan/README.md:54`
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 09:04 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: host (round 2 pre-push review approved, no must-fix; branch up to date with origin/jazzy)
+**After**: publish
+**Decision**: publish
+
+Project pass: no host full pre-commit pass (run-issue step 4: project handoffs commit with every hook). Round 2 (bcc9153) left three wording suggestions, open for triage and the owner's merge question: tools/README.md:32 overlay label ("commanded range" is the range_m parameter value); README.md:106 "last commanded" transmit wording after a failed ON, and node.py:353 comment ("status frame is not read here", but _on_status reads it for the diagnostic); README.md:54 TVG line contradicts "GCV-10 only" (predates the branch). S3 (startup range send can overwrite an operator range_m; predates the branch) is parked for an owner-approved follow-up issue.
