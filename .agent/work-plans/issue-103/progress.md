@@ -229,3 +229,25 @@ Target: scratch repo `/home/roland/agent_workspace/.agent/scratchpad/garmin_side
 **Decision**: publish
 
 Done: public https://github.com/rolker/garmin_sidescan created, default branch jazzy, jazzy pushed at 6a60b15 (126 commits). No CI yet; ci/ci.yml.proposed waits for the owner (the token has no workflow scope). Stage B steps each wait for the owner.
+
+## Implementation
+**Status**: complete (Stage B, marine_tools removal; local only, not pushed)
+**When**: 2026-12-04 14:22 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Branch**: feature/issue-103
+
+Commits on `feature/issue-103` (after `8db880c`):
+- `a277c22` Remove garmin_sidescan: it moved to rolker/garmin_sidescan (`git rm -r garmin_sidescan`).
+- `5047cc3` Point garmin_sidescan references at its new repository: AGENTS.md review context (protocol reference now `docs/gcv_protocol.md` in the new repo), bag_analysis/README.md (`bag_to_xtf` timestamp note, section now "Timestamps and time sync"), kongsberg_em_bridge/README.md, kongsberg_em_bridge/tools/README.md, `m3_zda_udp_relay.ps1` (its relative path `../../garmin_sidescan/tools/...` no longer resolved) and `install_zda_relay_service.ps1`.
+- `0c6afaf` Add a top-level README listing the packages (bag_analysis, kongsberg_em_bridge, marine_tools, sound_speed_bridge, zda_serial_bridge) and the move.
+
+Dependencies: no remaining package depends on garmin_sidescan (package.xml, setup.py, CMakeLists.txt, imports: 0 hits). `bag_to_xtf` uses only its topic names as CLI defaults (bag_to_xtf.py:106-108), no import.
+
+Results:
+- **Build**: pass. `MAKEFLAGS=-j4 ./build.sh --parallel-workers 2 --packages-select bag_analysis kongsberg_em_bridge marine_tools sound_speed_bridge zda_serial_bridge`: 5 packages finished (existing -Wsign-compare warnings in marine_tools only).
+- **Test**: pass. `./test.sh` same selection: 565 tests, 0 errors, 0 failures, 2 skipped.
+- **pre-commit**: not configured in marine_tools.
+
+Leftover references, kept on purpose: code comments citing garmin_sidescan as precedent (sound_speed_bridge node.py:546, :833, test_node.py:1095, test_shutdown_guard.py:10; zda_serial_bridge node.py:494, test_shutdown_guard.py:10; kongsberg_em_bridge node.py:116, :128, :664, test_main_shutdown.py:28) and the bag_to_xtf topic defaults. The package name is unchanged, so they stay correct.
+
+CI note for the owner: `.github/workflows/ci.yml:46-47, :71-72` still clones marine_control (marine_control_py, marine_control_interfaces) with a comment saying garmin_sidescan needs it. No remaining package uses marine_control; drop the clone and comment by hand (our token cannot push workflow files).
