@@ -234,3 +234,24 @@ Specialists: static (ament_flake8, ament_pep257, yamllint, xmllint: clean; 56 fo
 - [x] (suggestion) `_commanded_range_m` starts at the `range_m` parameter before the startup range send, so a failed startup send still leaves it set (pre-existing on jazzy); init to 0.0 or reword the comment that says it is set on success (Gemini) — `garmin_sidescan/garmin_sidescan/node.py:428`
 - [x] (suggestion) README range row: say that runtime values outside `range_min_m`..`range_max_m` (and 0) are now rejected, not clamped as the radar path did (Claude adversarial) — `garmin_sidescan/README.md:104`
 - [x] (suggestion) Pre-existing race, follow-up issue rather than this PR: the startup thread's range send can overwrite an operator `range_m` set during the ~0.9 s OFF repeats, leaving `control/state` showing the operator value (Codex) — `garmin_sidescan/garmin_sidescan/node.py:565` (deferred: predates the branch; host parked it for a follow-up issue the owner approves)
+
+## Implementation
+**Status**: complete
+**When**: 2026-12-04 09:00 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+
+**Branch**: feature/issue-64 at `61d88b5`
+**Addressed**: Local Review (Pre-Push) at `6727937` (2026-12-04 08:59 -05:00)
+**Commits**: 10e1684, 176a0a5, 2fb523e, 61d88b5
+
+### Actions
+- [x] tools README names the overlay source as the `range_m` item of the driver's `control/state`; bags recorded before the marine_control migration have no `control/state`, so the overlay is omitted (matches `verify_range_scale.py` state_topic match) — `garmin_sidescan/tools/README.md:31-35`
+- [x] README transmit row now says it mirrors the driver's last commanded state (`_transmitting`, a failed OFF still reads as on) via the 0.5 s reconcile, not the device status frame, whose disagreement is a WARN on the `garmin_sidescan: transmit` diagnostic; launch text now says only `range_m` takes a launch override (sent once at startup when above 0), transmit at startup comes from `transmit_on_startup`, and a `transmit` launch override is reverted by the reconcile. The matching node.py comment at the `transmit` declaration was corrected the same way — `garmin_sidescan/README.md:98-106`, `garmin_sidescan/garmin_sidescan/node.py:353`
+- [x] `_commanded_range_m` now starts at 0.0 and is set only when a range command sends (startup send or accepted `range_m` change); comment made true. test_safety.py fakes already start at 0.0, so no test change — `garmin_sidescan/garmin_sidescan/node.py:425-430`
+- [x] README range row: a runtime value outside `range_min_m`..`range_max_m` (0 included) is rejected, not clamped as the old radar-style control did, and so is a change whose send fails (checked against `_on_param_set` + `range_in_bounds`) — `garmin_sidescan/README.md:109`
+- [x] Startup range send can overwrite an operator `range_m` set during the OFF repeats — `garmin_sidescan/garmin_sidescan/node.py:565` (deferred: predates the branch; host parked it for a follow-up issue the owner approves)
+
+### Checks
+- `MAKEFLAGS=-j4 ./build.sh --parallel-workers 2 --packages-up-to garmin_sidescan`: `Summary: 1 package finished [5.12s]`
+- `./test.sh --parallel-workers 2 --packages-select garmin_sidescan`: `98 passed, 16 warnings in 12.41s`; `Summary: 98 tests, 0 errors, 0 failures, 0 skipped`
+- Every fix commit ran all pre-commit hooks. The four untracked cross-model review files were left in place, not committed.
