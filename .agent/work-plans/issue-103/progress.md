@@ -49,3 +49,11 @@ Host answers to the review's open actions:
 - Power/mounting drawing: README text now; the drawing is parked for the owner (it needs his photos or hardware details).
 - History-preserving extraction: `git subtree split --prefix=garmin_sidescan` (git-filter-repo is not installed; no bare pip).
 - Drop #64 from the transfer list (closed); transfer #22, #23, #32, #81.
+
+## Plan Authored
+**Status**: complete
+**When**: 2026-12-04 13:41 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Plan**: `.agent/work-plans/issue-103/plan.md` at `68ede77`
+
+Stage A (local only): subtree-split into a scratch clone, package at the repo root (as imagenex_deltat/edgetech_sonar), generic copy of the sidescan xacro (prefix param + missing _nadir frame), example launch with static TF, README per the issue, BSD-3-Clause LICENSE, .repos (marine_control), CI prepared but not committed (no workflow scope); build/test with --parallel-workers 4. Owner gate 1: create public rolker/garmin_sidescan, default branch jazzy, push jazzy, owner adds CI, gitcloud mirror. Stage B (gated): transfer #22 #23 #32 #81, three manifest PRs, marine_tools removal PR with README pointer, follow-on BizzyBoat xacro issue. One open question: LICENSE copyright holder.
