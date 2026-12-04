@@ -347,3 +347,21 @@ Each of the three Integrated Review suggestions is closed, checked against the c
 
 ### Findings
 - [ ] No issues found. LGTM.
+
+## Integrated Review
+**Status**: complete
+**When**: 2026-12-04 09:09 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Reviews-read**: none
+
+**PR**: #105 at `244a9f5`
+**Sources**: 2 (Local Review @ `14d4852` (covers 244a9f5 via bookkeeping), CI rollup)
+**Cross-source confirmations**: 0
+**CI**: pending
+
+Second triage, after the fix pass. No GitHub reviews or conversation comments on the PR (no Copilot review requested; not a gap). The three wording suggestions ruled in the Integrated Review at `a99de07` are closed at the head, spot-checked here: `garmin_sidescan/tools/README.md:30-34` labels the overlay as the `range_m` value on `control/state` with the failed-startup-send note; `garmin_sidescan/README.md:106` and `garmin_sidescan/garmin_sidescan/node.py:353-357` describe the tracked transmit state and the status frame's diagnostic-only use; `garmin_sidescan/README.md:54-55` now reads "transmit/range on both generations; TVG/interference GCV-10 only". The PR-mode Local Review at `14d4852` approved with 0 findings. The round 2 pre-push entry at `9c511c0` is stale (code changed since) and its three findings were ruled in the `a99de07` triage and are fixed. CI: run on 244a9f5 and 14d4852 still in progress at triage; a99de07 passed. The startup-range item (operator `range_m` overwrite during startup, no range reconcile; predates the branch) stays deferred for the owner's follow-up issue, as ruled at `a99de07`.
+
+### Findings
+- [x] (suggestion, Local Review (Pre-Push) @ 6727937) startup thread's range send can overwrite an operator `range_m` set during the ~0.9 s OFF repeats; the `range_m` parameter keeps the launch value when the startup send fails, with no reconcile like `transmit` has — `garmin_sidescan/garmin_sidescan/node.py:565` (deferred: predates the branch; parked for the owner-approved follow-up issue)
+
+### False positives
