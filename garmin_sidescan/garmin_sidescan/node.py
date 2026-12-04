@@ -423,10 +423,11 @@ class GarminSidescanNode(Node):
         self._range_min = float(self._p('range_min_m'))
         self._range_max = float(self._p('range_max_m'))
         # Last commanded display range (m); 0.0 = none commanded. Feeds the
-        # side-scan sample-rate fallback in _make_sonar_msg, and is updated at
-        # startup and on each accepted range_m change. The operator-facing value
-        # lives in the range_m parameter (exposed via marine_control).
-        self._commanded_range_m = float(self._p('range_m'))
+        # side-scan sample-rate fallback in _make_sonar_msg. Starts at 0.0 and is
+        # set only when a range command actually sends: the startup range send
+        # and each accepted range_m change. The operator-facing value lives in
+        # the range_m parameter (exposed via marine_control).
+        self._commanded_range_m = 0.0
         # The per-packet sample extractor depends on the device generation, so
         # the assembler is built lazily once the generation is known (immediately
         # for an explicit device; after geometry detection for 'auto').
