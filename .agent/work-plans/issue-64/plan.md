@@ -32,7 +32,10 @@ origin/jazzy is 223 commits ahead. A trial merge conflicts only in `garmin_sides
    current fallback to 0.0), the write at ~L1137 (range request), and the `_publish_control_set()` calls at
    ~L631 and ~L1082 (drop; the transmit state still reaches `~/transmitting`, the `transmit` param via
    `_reconcile_transmit_param`, diagnostics and the marine_control `transmit` binding). Re-check
-   `_reconcile_transmit_param` and the status heartbeat read nothing from `_controls`.
+   `_reconcile_transmit_param` and the status heartbeat read nothing from `_controls`. Also reword the
+   `_publish_tx_state` comment (WIP: "republishes the ControlSet on the next reconcile tick") to match
+   jazzy: `_reconcile_transmit_param` (0.5 s timer) mirrors the state into the `transmit` parameter, and the
+   `ControlServer` republishes `control/state` on that change and on its own 1 Hz heartbeat.
 5. **Keep protocol knowledge.** Keep `docs/gcv_protocol.md` TVG/interference rows (L83, L469-470) and
    `commands.py` `build_tvg_cmd`/`build_interference_cmd` with their byte-exact tests in `test_commands.py`.
    They are pure encoders with their own tests, and the driver moves to its own repository in #103.
@@ -43,8 +46,11 @@ origin/jazzy is 223 commits ahead. A trial merge conflicts only in `garmin_sides
    at L163/176/194/425/455/484; the stubs at L117/136 drop `_controls` and `_publish_control_set`). Update the
    two shutdown tests that landed after the WIP: `test_main_shutdown.py` (drop the `_publish_control_set`
    stub, ~L110) and `test_shutdown_joins.py` (drop `_controls={}`, ~L230; add `_commanded_range_m` if the
-   code under test reads it). Add one test that no radar publisher/subscriber is created and that
-   `derive_sample_rate` still gets the commanded range. `grep` the tree for any remaining `_controls`,
+   code under test reads it). In `test_safety.py` the stub starts with `_commanded_range_m = 0.0`, so the
+   failure-path asserts (L176/L194) read "unchanged from 0.0" rather than "attribute missing". Add one
+   behavioural test: a fresh interpreter (`subprocess`, `python -I -c`) importing `garmin_sidescan.node`
+   must not have `marine_radar_control_msgs` in `sys.modules`. The commanded-range path is already covered
+   by the updated L425/455/484 cases. `grep` the tree for any remaining `_controls`,
    `RadarControl`, `expose_gcv10`.
 7. **Packaging and CI.** Confirm `package.xml` no longer lists `marine_radar_control_msgs` and ci.yml no longer
    clones `unh_marine_radar` (both from the WIP; recheck after merge). Check `launch/` and any params file
@@ -55,10 +61,16 @@ origin/jazzy is 223 commits ahead. A trial merge conflicts only in `garmin_sides
    name against `marine_control_py`'s `ControlServer` (its publisher topic and message type) before keeping it;
    the script is a bag tool, so also run it on one bag if a recent one is on the host. Past bags lose the
    commanded-range overlay (docstring already says so).
-10. **Build and test.** From the package worktree: `./build.sh` with `MAKEFLAGS=-j4` and `./test.sh` with
-    `--parallel-workers 2` (both name their job counts). Include flake8/pep257. Fix until green; list what ran.
+10. **Build and test.** From the package worktree, build first, then test:
+    `MAKEFLAGS=-j4 ./build.sh --parallel-workers 2 --packages-up-to garmin_sidescan`, then
+    `./test.sh --parallel-workers 2` (`test.sh` builds with no job count if `install/` is missing, so never
+    run it first). `MAKEFLAGS` bounds make inside a package; `--parallel-workers` bounds colcon. Include
+    flake8/pep257. Fix until green; list what ran.
 11. **Merge-order note** in the PR: rolker/rqt_operator_tools#82 (inline waterfall panel) lands close to this
-    change, so the operator keeps a control surface.
+    change, so the operator keeps a control surface. Name the companion change beside it:
+    `unh_echoboats_project11` `bizzyboat_project11/config/bizzyboat.yaml` (L952, verified), record
+    `/bizzy/sensors/sidescan/garmin_sidescan/control/state` in place of `.../garmin_sidescan/state`
+    (a separate PR in that repo; otherwise new bags carry no commanded range).
 
 ## Files to Change
 
@@ -109,13 +121,14 @@ No change to the design picture; the project has no design document.
 |---|---|---|
 | Removal of `~/state` / `~/change_state` | rqt_sonar_waterfall inline panel (rqt_operator_tools#82) | No, separate repo; merge-order note |
 | `_controls['range']` removal | `derive_sample_rate` input, shutdown tests | Yes (steps 4, 6) |
+| `~/state` in the BizzyBoat record list | `unh_echoboats_project11` `bizzyboat_project11/config/bizzyboat.yaml` L952: record `.../garmin_sidescan/control/state` instead | No, separate repo; companion PR named in merge-order note (step 11) |
 | Old bags with `RadarControlSet` | `verify_range_scale.py` overlay | Yes (documented, step 9) |
 | Dependency removal | driver extraction #103 | No, follow-up |
 
 ## Open Questions
 
 - Keeping the TVG/interference builders and protocol rows is the host's direction; the owner may veto.
-- The `control/state` topic name in `verify_range_scale.py` is unverified until step 9.
+- The `control/state` topic name in `verify_range_scale.py` matches `marine_control_py` `ControlServer` per the plan review; step 9 re-confirms it.
 
 ## Estimated Scope
 
