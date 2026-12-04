@@ -170,3 +170,35 @@ Cross-model: Codex ran once on the 10-commit diff (Gemini skipped). Its confirme
 - `README.md:151` "A mounting drawing is to come."
 - `AGENTS.md:49` "no vendor trademarks in names or topics" reads oddly in a repo named `garmin_sidescan`. Scope it to topics and parameters.
 - The links to `unh_echoboats_project11` (README.md:73,393) and the provenance issue references in the xacro comment (`urdf/garmin_sidescan.xacro:43,58,64`) are allowed.
+
+## Implementation
+**Status**: complete (findings addressed, round 1; Stage A, nothing outward)
+**When**: 2026-12-04 14:13 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Branch**: feature/issue-103
+
+Scratch repo `/home/roland/agent_workspace/.agent/scratchpad/garmin_sidescan_repo/repo`, branch `jazzy`, no remote: 12 new commits `29e84fb..6a60b15` on top of `95aa87b`.
+
+Findings:
+- **M1** fixed, `29e84fb`: proxy tools say "proxy host" / "ROS host"; `--garmin-iface-ip`, `--listen-ip`, `--relay-to` (Python) and `-GarminIfaceIp`, `-ListenIp`, `-RelayTo` (PowerShell, Mandatory) have no defaults; examples use placeholders; the NSSM installer requires `-ProxyArgs` and starts the proxy `-NonInteractive`. GCV IP, groups and ports keep their defaults. No proxy tests exist; Python proxy smoke-tested on loopback (control relay delivered; missing addresses rejected by argparse). No pwsh on this host, so the .ps1 changes are unrun.
+- **M2** fixed, `7ac3dbd`: gcv_protocol.md :16 and :512 say the ROS host.
+- **M3** fixed, `40c5426`: README topic table gives `sound_speed·(sample0 + j)/(2·sample_rate)` (node.py 900-932), linking the range-scale section; gcv_protocol.md :228 now gives `v2 / 2048` and says the delivered bins are the grid's tail.
+- **S1** fixed, `4ef6de6`: "a topic bridge can carry it to a remote operator station".
+- **S2** fixed, `4ef6de6`: status lists GCV-10 and GCV-20 validation (multibeam-checked, protocol doc §5), what is not done, and the open pre-move issues marine_tools #81, #32, #23. The "separate issues" for slant range, mosaicking and chartplotter-free operation did not exist, so the text no longer claims them.
+- **S3** fixed, `04c7a1d`, with one correction to the finding: without a GCV the node logs WARN per failed send, ERROR "could not assert transmit OFF", `transmitting` true, `status` tx=ON, and it is the **imagery** diagnostic that goes ERROR ("transmitting but no imagery received"); the transmit diagnostic stays OK unless the device status disagrees (node.py imagery_diag_level, _publish_diagnostics). Confirmed in a launch run.
+- **S4** fixed, `04c7a1d` (README diagram and stream text) and `29e84fb` (proxy docstrings): 8e03 = transmit flag, no depth; CDP = ping-schedule records, no range field.
+- **S5** fixed, `04c7a1d`: topics, `control/change` and `set_transmit` are node-private, `/diagnostics` absolute (ControlServer defaults are `~/control/...`).
+- **S6** fixed, `4136a5f`: setup.py description "imagery decode, transmit and range control".
+- **S7** fixed, `04c7a1d`: GCV-10 row says 8-bit side-scan, 16-bit down-look.
+- **S8** fixed, `fe276b9`: `_close` checks lengths; new tests for the length check and for every joint fixed with only the mount carrying (0.5, 0, -0.3). In-memory mutations (continuous joint, zero mount xyz, offset child joint, empty axis) each fail a test; before, none did.
+- **S9** fixed, `6c71aab`: `-r` dropped from the proposed CI rosdep step.
+- **S10** fixed, `04c7a1d`: "a driver from before marine_tools #37 (added 2026-06-13)"; fb8c76b confirmed as 2026-06-13.
+- **S11** fixed, `7e520ae`: example launch declares `prefix` and `name` and feeds the xacro, the static earth -> `<prefix>base_link` and the driver `frame_id`; README documents them. Launch run with `prefix:=boat1/`: `frame_id` = `boat1/garmin_sidescan`, earth -> `boat1/garmin_sidescan_nadir` resolves (translation 0.5, 0, -0.3).
+- **S12** fixed, `812009b`: install adds `ros-dev-tools`, `rosdep init`/`update` once, and `source /opt/ros/jazzy/setup.bash`.
+- **S13** not changed, as agreed: the shutdown bug predates the move; to be filed on the new repo once it exists.
+- Nits: work plans for marine_tools issues 28 and 48 removed (`c341fec`, history keeps them); "M3-validated" -> "validated against a multibeam" (`04c7a1d`); mounting-drawing promise dropped (`4ef6de6`); AGENTS.md trademark rule scoped to topic and parameter names (`6a60b15`). Allowed `unh_echoboats_project11` links untouched.
+
+Checks:
+- **Build**: pass. `MAKEFLAGS=-j4 colcon build --parallel-workers 2 --packages-up-to garmin_sidescan`: 3 packages finished.
+- **Test**: pass. `colcon test --parallel-workers 2 --packages-select garmin_sidescan`; `colcon test-result --verbose`: 107 tests, 0 errors, 0 failures, 0 skipped (105 before + 2 new xacro tests).
+- **Scrub**: pass. `git grep -niE 'gabby|mercat|bizzy|macors|echoboat|project11'`: 4 hits, all `unh_echoboats_project11` (README.md:93, :421; urdf/garmin_sidescan.xacro:58, :64); 0 others. `192.168.20` / `172.16.55`: 0 hits.
