@@ -365,3 +365,20 @@ Second triage, after the fix pass. No GitHub reviews or conversation comments on
 - [x] (suggestion, Local Review (Pre-Push) @ 6727937) startup thread's range send can overwrite an operator `range_m` set during the ~0.9 s OFF repeats; the `range_m` parameter keeps the launch value when the startup send fails, with no reconcile like `transmit` has — `garmin_sidescan/garmin_sidescan/node.py:565` (deferred: predates the branch; parked for the owner-approved follow-up issue)
 
 ### False positives
+
+## Local Review
+**Status**: complete
+**When**: 2026-12-04 09:12 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Verdict**: changes-requested
+
+**PR**: #105 at `d353a18`
+**Depth**: Deep (reason: cold read, cross-model only: codex, per handoff)
+**Must-fix**: 1 | **Suggestions**: 2
+
+Codex ran and completed (EXIT=0). Findings are Codex's, judged by the lead; the lead confirmed finding 1 against the BizzyBoat platform repo.
+
+### Findings
+- [ ] (must-fix) Companion-change list in the PR body misses `bizzyboat_project11/scripts/record_sidescan_debug.sh` (unh_echoboats_project11), which still records `${NODE}/change_state` (L40) and `${NODE}/state` (L49); it must record `control/change` and `control/state` or new debug captures lose the range overlay and command history — PR body, merge-order section
+- [ ] (suggestion) `range_m` descriptor advertises 0.0..range_max_m, so the now-sole panel offers values below range_min_m that the node rejects; expose the real runtime bounds while keeping the startup 0 sentinel (predates this PR; design call) — `garmin_sidescan/garmin_sidescan/node.py:352`
+- [ ] (suggestion) The import-only test passes even if the marine_control bindings vanish; add a node-level check that `transmit` and `range_m` are bound and the retired endpoints are absent — `garmin_sidescan/test/test_safety.py:551`
