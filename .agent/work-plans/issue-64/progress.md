@@ -401,3 +401,18 @@ Codex ran and completed (EXIT=0). Findings are Codex's, judged by the lead; the 
 - `MAKEFLAGS=-j4 ./build.sh --parallel-workers 2 --packages-up-to garmin_sidescan`: `Summary: 1 package finished`
 - `./test.sh --parallel-workers 2 --packages-select garmin_sidescan`: `99 passed` / `Summary: 99 tests, 0 errors, 0 failures, 0 skipped`
 - Untracked `review-*` files under `.agent/work-plans/issue-64/` left uncommitted. Not pushed.
+
+## Local Review
+**Status**: complete
+**When**: 2026-12-04 09:17 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Verdict**: approved
+
+**PR**: #105 at `c4bd171`
+**Depth**: Deep (reason: round 3 convergence check per handoff; scope = the cold read's findings at `eb310f6` and the fix diff eb310f6..c4bd171 excluding .agent)
+**Must-fix**: 0 | **Suggestions**: 0
+
+Both actioned cold-read findings are closed. The PR body's new companion-change bullet for `unh_echoboats_project11` `bizzyboat_project11/scripts/record_sidescan_debug.sh` matches the script on disk (`${NODE}/change_state` at L40, `${NODE}/state` at L49). The new test `test_node_exposes_transmit_and_range_only_through_marine_control` (e50f842) is behavioural: it builds a real node with `_open_mcast` and `_send` faked (same pattern as test_shutdown_joins.py), reads the ControlSet from `build_control_set()` and the node's real publisher/subscription topic names; no live graph or spin, no timing assertion, and the node is destroyed (threads joined) in a finally with `rclpy.try_shutdown()` after. Ran it 3 times at c4bd171: pass each time (about 1.3 s). Mutation check in a scratch script: re-adding a `~/state` publisher, re-adding a `~/change_state` subscription, or dropping the `transmit` binding each makes it fail. The fix pass's 99-test run is not re-run here. Cross-model: skipped (round-3 convergence check, per handoff). The two deferred items (range_m descriptor lower bound, startup range send) stay with the owner's follow-up. The untracked review-* files remain uncommitted.
+
+### Findings
+- [ ] No issues found. LGTM.
