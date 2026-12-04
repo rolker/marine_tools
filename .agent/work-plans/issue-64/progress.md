@@ -255,3 +255,22 @@ Specialists: static (ament_flake8, ament_pep257, yamllint, xmllint: clean; 56 fo
 - `MAKEFLAGS=-j4 ./build.sh --parallel-workers 2 --packages-up-to garmin_sidescan`: `Summary: 1 package finished [5.12s]`
 - `./test.sh --parallel-workers 2 --packages-select garmin_sidescan`: `98 passed, 16 warnings in 12.41s`; `Summary: 98 tests, 0 errors, 0 failures, 0 skipped`
 - Every fix commit ran all pre-commit hooks. The four untracked cross-model review files were left in place, not committed.
+
+## Local Review (Pre-Push)
+**Status**: complete
+**When**: 2026-12-04 09:03 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Verdict**: approved
+
+**Branch**: feature/issue-64 at `9c511c0`
+**Base**: origin/jazzy
+**Depth**: Deep (reason: whole-diff classification unchanged from round 1: ci.yml override trigger, 200+ changed lines; fix round may not lower it)
+**Must-fix**: 0 | **Suggestions**: 3
+**Round**: 2 | **Ship**: recommended — no must-fix findings; remaining suggestions can be applied or tracked
+
+Round 1 findings closed: M1 (tools README names `control/state` `range_m`), M2 (README transmit/launch claims), S1 (`_commanded_range_m` starts at 0.0; set only after a successful send at node.py:568 and :1047; one reader at :923, down channel forced to 0; 0.0 falls through cleanly to `sample_rate_hz` in `derive_sample_rate`; rebind is GIL-atomic), S2 (range rejection note). S3 stays deferred (pre-existing). Specialists: static (ament_flake8/pep257 in the suite, yamllint, xmllint: clean; build OK; 98 garmin_sidescan tests pass), governance and plan drift (fix diff is docs + one init value; tools/README.md outside the plan's file list as a consequence of verify_range_scale.py, acceptable), Claude adversarial, Gemini (ran, complete), Codex (ran, complete). Codex rated the overlay label and the bizzyboat recorder as must-fix; downgraded: the first is wording on a dev-only diagnostic in a GCV-unreachable startup case, the second is outside this repo and already carried as a companion item since round 1. Out of scope, for the PR text (unchanged): bizzyboat.yaml L952 still records `.../garmin_sidescan/state`, so new bags lose the overlay until it lists `.../garmin_sidescan/control/state`; rqt_operator_tools#82 merge order. For the S3 follow-up issue: the `range_m` parameter (and so `control/state`) keeps the launch value when the startup range send fails, with no reconcile like `transmit` has (pre-existing).
+
+### Findings
+- [ ] (suggestion) tools README calls the overlay "the commanded range", but it is the `range_m` parameter: after a failed startup send it shows the launch value while `_commanded_range_m` stays 0 (Codex reproduced; Gemini, Claude adversarial concur); say "the `range_m` value advertised on `control/state`" or similar — `garmin_sidescan/tools/README.md:32`
+- [ ] (suggestion) transmit wording: README row says "last commanded" state, wrong after a failed ON (reads off); node.py comment says the status frame "is not read here", but `_on_status` reads it for the diagnostic; say "tracked transmit state (failed OFF reads on, failed ON reads off)" and "not used for this parameter" — `garmin_sidescan/README.md:106`, `garmin_sidescan/garmin_sidescan/node.py:353`
+- [ ] (suggestion) README overview still says the TCP frames are "transmit/range/TVG; works on both generations", now contradicting the operator section's "GCV-10 only" for TVG (pre-existing line, contradiction sharpened by the branch) — `garmin_sidescan/README.md:54`
