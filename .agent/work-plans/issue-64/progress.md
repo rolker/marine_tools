@@ -136,3 +136,11 @@ A sound, well-verified plan: the merge strategy, the node.py resolution rule and
 Must-fixes for plan-task to take in: (1) add a Consequences row and companion change for unh_echoboats_project11 bizzyboat_project11/config/bizzyboat.yaml L952: record .../garmin_sidescan/control/state in place of .../garmin_sidescan/state, named in the merge-order note beside rolker/rqt_operator_tools#82; (2) step 10: ./build.sh --parallel-workers 2 (optionally --packages-up-to garmin_sidescan) with MAKEFLAGS=-j4, build before test.sh. Take the four suggestions too where cheap.
 
 Parked: the owner asked to start nothing new on 2026-12-03 (end of session); plan-task is the next dispatch on resume.
+
+## Plan Authored
+**Status**: complete
+**When**: 2026-12-04 09:00 -05:00
+**By**: Claude Code Agent (claude-sonnet-5-5)
+**Plan**: `.agent/work-plans/issue-64/plan.md` at `b4a09b2` (revision of `044abb7`)
+
+Revised per the plan review and host checkpoint. Added a Consequences row and a companion change for `unh_echoboats_project11` `bizzyboat_project11/config/bizzyboat.yaml` L952 (verified; record `.../garmin_sidescan/control/state` in place of `.../state`), named in the merge-order note beside rolker/rqt_operator_tools#82. Step 10 now builds first with `MAKEFLAGS=-j4 ./build.sh --parallel-workers 2 --packages-up-to garmin_sidescan`, then `./test.sh --parallel-workers 2`. Took the suggestions: a fresh-interpreter "no `marine_radar_control_msgs` import" test, a 0.0 start value for the stub's `_commanded_range_m`, a step to correct the `_publish_tx_state` comment against `_reconcile_transmit_param` (0.5 s) and the 1 Hz ControlServer heartbeat, and the -05:00 offset.
