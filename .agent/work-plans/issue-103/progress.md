@@ -290,3 +290,13 @@ CI note for the owner: `.github/workflows/ci.yml:46-47, :71-72` still clones mar
 
 ### False positives
 - none
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 14:31 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: owner ("Merge all four (Recommended)")
+**After**: merge
+**Decision**: merge
+
+Merge together: this PR (marine_tools #108), then unh_marine_autonomy #452, CCOMJHC/ccomjhc_project11 #106, unh_echoboats_project11 #500.
