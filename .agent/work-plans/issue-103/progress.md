@@ -57,3 +57,15 @@ Host answers to the review's open actions:
 **Plan**: `.agent/work-plans/issue-103/plan.md` at `68ede77`
 
 Stage A (local only): subtree-split into a scratch clone, package at the repo root (as imagenex_deltat/edgetech_sonar), generic copy of the sidescan xacro (prefix param + missing _nadir frame), example launch with static TF, README per the issue, BSD-3-Clause LICENSE, .repos (marine_control), CI prepared but not committed (no workflow scope); build/test with --parallel-workers 4. Owner gate 1: create public rolker/garmin_sidescan, default branch jazzy, push jazzy, owner adds CI, gitcloud mirror. Stage B (gated): transfer #22 #23 #32 #81, three manifest PRs, marine_tools removal PR with README pointer, follow-on BizzyBoat xacro issue. One open question: LICENSE copyright holder.
+
+## Plan Review
+**Status**: complete
+**When**: 2026-12-04 13:44 -05:00
+**By**: Claude Code Agent (claude-sonnet-5-5)
+**Verdict**: approve with one must-fix and two small fixes
+
+- **Reusability**: sound. The prefix parameter and the nadir link remove the BizzyBoat coupling. Driver default `frame_id` is `garmin_sidescan`, so the xacro default must match it. node.py derives the nadir frame as `<frame_id>_nadir` (line 392), so the plan's `<name>_nadir` link matches. Check: the README line 95 names "BizzyBoat deployment bags" and line 271 mentions a wrapper. Scrub both, and the BizzyBoat issue references, from README, AGENTS.md (the copied review context), xacro comments and launch; add a grep for bizzy/macors/echoboat to the Stage A checks. Worked-example links to unh_echoboats_project11 are fine as pointers.
+- **MUST-FIX (build)**: use `MAKEFLAGS=-j4 colcon build --parallel-workers 2`, not `--parallel-workers 4`, and give colcon test a job count too.
+- **Ordering**: gate 1 then stage B is right. Add: the gitcloud mirror must exist before the OPERATOR and BOAT manifest PRs merge, and all three manifests must merge before the marine_tools removal PR merges (BizzyBoat's sidescan_launch.py needs the package by name).
+- **Interim CI**: acceptable. The new repo has no CI between gate 1 and the owner adding ci.yml. Nothing downstream depends on it and the build/test is proven in scratch first. State it in the gate 1 hand-off so it is not forgotten.
+- **Q1 facts for the owner**: garmin_sidescan package.xml: maintainer Roland Arsenault, BSD-3-Clause. imagenex_deltat: maintainer Roland Arsenault, Apache-2.0. edgetech_sonar: maintainer Roland Arsenault, license BSD. Neither driver repo has a LICENSE file. manda_coverage uses Roland Arsenault in its LICENSE (per the plan). Every maintainer field carries Roland, none names UNH. The choice stays with the owner. Note that the other two drivers are Apache-2.0 and BSD, so BSD-3-Clause is consistent with this package.
