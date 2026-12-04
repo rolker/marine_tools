@@ -284,3 +284,24 @@ Round 1 findings closed: M1 (tools README names `control/state` `range_m`), M2 (
 **Decision**: publish
 
 Project pass: no host full pre-commit pass (run-issue step 4: project handoffs commit with every hook). Round 2 (bcc9153) left three wording suggestions, open for triage and the owner's merge question: tools/README.md:32 overlay label ("commanded range" is the range_m parameter value); README.md:106 "last commanded" transmit wording after a failed ON, and node.py:353 comment ("status frame is not read here", but _on_status reads it for the diagnostic); README.md:54 TVG line contradicts "GCV-10 only" (predates the branch). S3 (startup range send can overwrite an operator range_m; predates the branch) is parked for an owner-approved follow-up issue.
+
+## Integrated Review
+**Status**: complete
+**When**: 2026-12-04 09:05 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Reviews-read**: none
+
+**PR**: #105 at `a99de07`
+**Sources**: 2 (Local Review (Pre-Push) @ `9c511c0` (covers a99de07 via bookkeeping), CI rollup)
+**Cross-source confirmations**: 0
+**CI**: pending
+
+No GitHub reviews or conversation comments on the PR (no Copilot review requested; not a gap). Round 1 pre-push findings (`6727937`) are all closed by the round 2 review; its S3 stays deferred, see last bullet. The three round 2 suggestions were checked against the code at the head and are all valid wording issues; none is a must-fix, so none blocks the merge. They are open for the owner's merge question: apply before merge, or merge as is.
+
+### Findings
+- [ ] (suggestion, Local Review (Pre-Push) @ 9c511c0) tools README calls the overlay "the commanded range", but `verify_range_scale.py` reads the `range_m` parameter from `control/state`; after a failed startup range send that is the launch value while `_commanded_range_m` stays 0 (node.py:566-570). Fix: "the `range_m` value advertised on the driver's marine_control `control/state` topic" — `garmin_sidescan/tools/README.md:32`
+- [ ] (suggestion, Local Review (Pre-Push) @ 9c511c0) transmit wording: the README row says the parameter mirrors the "last commanded" transmit state, but `transmit_state_after` keeps the prior state on a failed ON (node.py:233-244), so a failed ON reads off; and the node.py comment says "the device status frame is not read here", while `_on_status` (node.py:709) reads it for the diagnostic. Fix: "tracked transmit state (a failed OFF reads on, a failed ON reads off)" and "the device status frame is not used for this parameter" — `garmin_sidescan/README.md:106`, `garmin_sidescan/garmin_sidescan/node.py:353-355`
+- [ ] (suggestion, Local Review (Pre-Push) @ 9c511c0) README overview still lists the TCP frames as "transmit/range/TVG; works on both generations", contradicting the operator section's "GCV-10 only (TVG is display-side on the GCV-20)" (README.md:111-112). Line predates the branch; the branch sharpened the contradiction. Fix: e.g. "transmit/range on both generations; TVG/interference GCV-10 only" — `garmin_sidescan/README.md:54`
+- [x] (suggestion, Local Review (Pre-Push) @ 6727937) startup thread's range send can overwrite an operator `range_m` set during the ~0.9 s OFF repeats; also the `range_m` parameter keeps the launch value when the startup send fails, with no reconcile like `transmit` has — `garmin_sidescan/garmin_sidescan/node.py:565` (deferred: predates the branch; host parked it for a follow-up issue the owner approves)
+
+### False positives
