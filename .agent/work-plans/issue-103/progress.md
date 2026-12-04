@@ -202,3 +202,20 @@ Checks:
 - **Build**: pass. `MAKEFLAGS=-j4 colcon build --parallel-workers 2 --packages-up-to garmin_sidescan`: 3 packages finished.
 - **Test**: pass. `colcon test --parallel-workers 2 --packages-select garmin_sidescan`; `colcon test-result --verbose`: 107 tests, 0 errors, 0 failures, 0 skipped (105 before + 2 new xacro tests).
 - **Scrub**: pass. `git grep -niE 'gabby|mercat|bizzy|macors|echoboat|project11'`: 4 hits, all `unh_echoboats_project11` (README.md:93, :421; urdf/garmin_sidescan.xacro:58, :64); 0 others. `192.168.20` / `172.16.55`: 0 hits.
+
+## Local Review (Pre-Push)
+**Status**: complete
+**When**: 2026-12-04 14:14 -05:00
+**By**: Claude Code Agent (claude-sonnet-5-5)
+**Verdict**: approved
+**Round**: 2
+
+Target: scratch repo `/home/roland/agent_workspace/.agent/scratchpad/garmin_sidescan_repo/repo`, commits `29e84fb..6a60b15` against round 1 and the fixer entry. Not built (fixer: 107 tests, 0 failures).
+
+- **M1** resolved: Python proxy `--garmin-iface-ip`, `--listen-ip`, `--relay-to` are `required=True`; PowerShell `GarminIfaceIp`, `ListenIp`, `RelayTo` are Mandatory; only protocol-fixed defaults remain (GCV 172.16.3.0, groups, ports); host names gone. The .ps1 is unrun (no pwsh), as the fixer said.
+- **M2** resolved: gcv_protocol.md :16 and :512 no longer name a host.
+- **M3** resolved: README topic table now gives `sound_speed*(sample0 + j)/(2*sample_rate)`, matching node.py:900-932 (sample_rate from the 2048-sample grid, sample0 = max(0, GRID_BINS - bins)); gcv_protocol.md :228 now `v2 / 2048` with the delivered bins as the grid tail.
+- **S1-S12** resolved as claimed (S1 reworded; S2 status now matches the three open marine_tools issues, which I confirmed exist and are OPEN: #81, #32, #23; S3 README text matches node.py:84, 560, 592 including the correction that the imagery diagnostic is the one that goes ERROR; S4 diagram and stream text, section 4.5 reference exists; S5 node-private names; S6 setup.py; S7 GCV-10 row; S8 xacro tests; S9 `-r` dropped from CI rosdep; S10 reworded; S11 prefix/name args; S12 install prerequisites). S13 deferred as agreed.
+- **Nits** resolved: issue-28/48 work plans gone (`git ls-files` finds no work-plans), "M3-validated" reworded, AGENTS.md trademark rule scoped to topic and parameter names.
+- **New inaccuracy**: none found in the README passages the fixes touched.
+- **Scrub grep**: only `unh_echoboats_project11` hits (README.md:93, :421; xacro comments :58, :64, issue references to that repo, which are allowed provenance). No gabby, mercat, bizzy, macors, 192.168.20 or 172.16.55.
