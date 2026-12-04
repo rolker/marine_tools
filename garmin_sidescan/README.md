@@ -8,6 +8,13 @@ its own when out of the water, so no external sound-speed interlock is needed.)
 The chartplotter is required only to power up / wake the Marine Network; it is
 otherwise inaccessible, so **this node performs all sonar control.**
 
+The core GCV protocol — the imagery stream (`eb07`/`d807` render-layer
+model) and the TCP command frames — was reverse-engineered by **Dan
+Tauriello**; the status/config decodes came from later wet-capture analysis.
+This driver builds on that work — see
+[`docs/gcv_protocol.md`](docs/gcv_protocol.md) for the protocol reference
+and full attribution.
+
 ## Network & data streams
 
 Garmin Marine Network: a flat `172.16.0.0/16` LAN; devices self-assign IPs (last
@@ -59,6 +66,7 @@ Published (relative to the node namespace):
 | `sonar_image_starboard` | `marine_acoustic_msgs/RawSonarImage` | side-scan starboard |
 | `sonar_image_down` | `marine_acoustic_msgs/RawSonarImage` | down-look (water-column) beam; its v2 is the water-column range (≠ the side-scan swath) |
 | `nadir_depth` | `sensor_msgs/Range` | per-ping bottom range from the down-look sub-header **v1** (M3-validated to ~1%); beam axis = `+X` of the dedicated `<frame_id>_nadir` frame (point it down in the URDF). Uncorrected for draft/tide/offsets |
+| `water_temperature` | `sensor_msgs/Temperature` | transducer-surface water temperature from the `d807` telemetry marker (~0.7 Hz, deduplicated); validated against an AML CTD cast + the boat's SVS (#37). Analyst note: present in BizzyBoat deployment bags only from **2026-06-15** onward |
 | `debug/raw` | `std_msgs/UInt8MultiArray` | raw UDP payloads — only when `debug_raw:=true`, for offline re-decode |
 | `transmitting` | `std_msgs/Bool` | latched transmit state |
 | `status` | `std_msgs/String` | latched one-line status |
@@ -104,7 +112,15 @@ display-side there), so they are **not** exposed as operator controls.
 - **Transmit OFF at startup** — the node asserts off and never pings without an
   explicit command (pairs with the chartplotter defaulting to not pinging on
   power-up).
-- Transmit-off is also sent on node shutdown.
+- Transmit-off is also sent on node shutdown — **after** the driver's worker
+  threads have been signalled to stop and a bounded join has been attempted,
+  so it is normally the last command on the wire; the stop event itself is
+  what prevents the startup thread from issuing a `transmit_on_startup` ON
+  after it, even if that thread outlived the join budget. The
+  joins are bounded (5 s for the whole set, the startup thread first because
+  it holds the command lock the OFF needs), so a wedged socket read delays
+  that OFF but can never block it; the OFF can additionally wait out one
+  in-flight startup command (up to 4 s) if that thread outlived the budget.
 - **No external sound-speed interlock.** The GCV stops pinging on its own when
   out of the water, so a dry transducer cannot overheat — the driver relies on
   that rather than a watchdog. This rests on a field observation (the unit stops
@@ -169,9 +185,11 @@ fields should be aware of which axis each carries.
 GCV-10 beamwidths are deliberately omitted (spec unconfirmed); the fields are
 left empty (= unavailable) rather than stamped with a guess. The values are full
 −3 dB widths in radians, **not** half-angles. Consumers that misread this are
-fixed on their own side, not by bending the producer: CUBE currently reads
-`rx_beamwidths` as degrees (rolker/cube_bathymetry#30), and `rviz_sonar_image`
-treats it as a half-angle — both are consumer bugs handled in those packages.
+fixed on their own side, not by bending the producer: CUBE read
+`rx_beamwidths` as degrees until rolker/cube_bathymetry#144 (fixed by
+cube_bathymetry PR#153, which normalises units once at the `Device` boundary),
+and `rviz_sonar_image` treats it as a half-angle (rolker/rviz_sonar_image#9) —
+consumer bugs handled in those packages.
 
 ### Range scale, near-field gate, and `sound_speed`
 
