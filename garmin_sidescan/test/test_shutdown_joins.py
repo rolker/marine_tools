@@ -227,7 +227,6 @@ def test_startup_on_is_suppressed_when_the_stop_lands_mid_sequence():
         _tx_lock=threading.Lock(),
         _stop_event=threading.Event(),
         _transmitting=False,
-        _controls={},
         _publish_tx_state=lambda: None,
         _set_transmit=lambda on, reason: sent.append(('set_transmit', on)),
         get_logger=lambda: types.SimpleNamespace(

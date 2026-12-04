@@ -4,8 +4,13 @@ Unit tests for the transmit-state rule.
 The critical invariant: a transmit-OFF command whose TCP send FAILED must not
 be recorded as OFF, or the sonar could keep pinging while everything reports OFF.
 """
+import socket
+import subprocess
+import sys
 import threading
+import time
 import types
+from unittest.mock import patch
 
 from diagnostic_msgs.msg import DiagnosticStatus
 from garmin_sidescan.decode import FH, SH
@@ -19,6 +24,8 @@ from garmin_sidescan.node import (
     temperature_publish_due,
     transmit_state_after,
 )
+from marine_control_interfaces.msg import ControlItem
+import rclpy
 
 
 def test_imagery_diag_level():
@@ -114,8 +121,7 @@ class _FakeNode:
         self._static = set(static_params)
         self._range_min = 1.0
         self._range_max = 60.0
-        self._controls = {}
-        self.publishes = 0
+        self._commanded_range_m = 0.0
         # transmit-control adoption
         self._tx_sync = False
         self._transmitting = False
@@ -132,9 +138,6 @@ class _FakeNode:
 
     def has_parameter(self, name):
         return name in self._static
-
-    def _publish_control_set(self):
-        self.publishes += 1
 
     def _request_transmit(self, on):
         self.transmit_requests.append(on)
@@ -160,7 +163,7 @@ def test_valid_range_alone_sends_and_succeeds():
     result = _on_param_set(node, [_param('range_m', 30.0)])
     assert result.successful is True
     assert len(node.sends) == 1
-    assert node._controls['range'] == '30.0'
+    assert node._commanded_range_m == 30.0
 
 
 def test_batch_rejects_static_param_without_sending_range():
@@ -173,7 +176,7 @@ def test_batch_rejects_static_param_without_sending_range():
         node, [_param('range_m', 30.0), _param('freq_port_hz', 800000.0)])
     assert result.successful is False
     assert node.sends == []
-    assert 'range' not in node._controls
+    assert node._commanded_range_m == 0.0   # mirror untouched on atomic reject
 
 
 def test_batch_rejection_independent_of_param_order():
@@ -191,7 +194,7 @@ def test_range_send_failure_rejects_without_mirroring():
     result = _on_param_set(node, [_param('range_m', 30.0)])
     assert result.successful is False
     assert len(node.sends) == 1          # attempted
-    assert 'range' not in node._controls  # but not mirrored on failure
+    assert node._commanded_range_m == 0.0  # but not mirrored on failure
 
 
 # ----- transmit-control adoption (marine_control) ------------------------
@@ -380,19 +383,6 @@ def test_classify_beam_silent_when_consistent():
     assert log.warns == []
 
 
-def test_status_heartbeat_republishes_control_set():
-    # Regression for #30: ~/state is volatile (not latched), so the control set
-    # must be re-published on the periodic status heartbeat -- not only on change
-    # -- or a late / udp-bridged rqt subscriber never populates the control panel.
-    node = _FakeNode()
-    node._transmitting = False
-    node._sound_speed = 1500.0
-    node._ping_count = {'port': 0, 'stbd': 0, 'down': 0}
-    node._pub_status = types.SimpleNamespace(publish=lambda msg: None)
-    GarminSidescanNode._publish_status(node)
-    assert node.publishes == 1
-
-
 # ----- nadir bottom range (sub-header v1 -> sensor_msgs/Range, issue #16) --
 
 def test_build_nadir_range_maps_bottom_range_to_downward_range():
@@ -422,7 +412,7 @@ def test_make_sonar_msg_down_never_takes_commanded_range_fallback():
         return types.SimpleNamespace(
             _frame_id='gs', _freq={side: 0.0}, _device='auto', _detected_gen=None,
             _sound_speed=1500.0,
-            _controls={'range': '50.0'}, _sample_rate=0.0,
+            _commanded_range_m=50.0, _sample_rate=0.0,
             _make_sonar_msg=GarminSidescanNode._make_sonar_msg)
     samples = bytes(4096)                       # 2048 uint16 bins
     stamp = types.SimpleNamespace(to_msg=lambda: Time())
@@ -452,7 +442,7 @@ def test_make_sonar_msg_encodes_near_field_gate():
     node = types.SimpleNamespace(
         _frame_id='gs', _freq={'down': 0.0}, _device='auto', _detected_gen=None,
         _sound_speed=1500.0,
-        _controls={'range': '0.0'}, _sample_rate=0.0,
+        _commanded_range_m=0.0, _sample_rate=0.0,
         get_logger=lambda: _FakeLogger())
     samples = bytes(2 * 1943)                    # 1943 uint16 bins
     stamp = types.SimpleNamespace(to_msg=lambda: Time())
@@ -481,7 +471,7 @@ def test_make_sonar_msg_bits_sets_dtype_and_stride():
     node = types.SimpleNamespace(
         _frame_id='gs', _freq={'port': 0.0}, _device='auto', _detected_gen=None,
         _sound_speed=1500.0,
-        _controls={'range': '0.0'}, _sample_rate=1000.0,
+        _commanded_range_m=0.0, _sample_rate=1000.0,
         get_logger=lambda: _FakeLogger())
     stamp = types.SimpleNamespace(to_msg=lambda: Time())
     m8 = GarminSidescanNode._make_sonar_msg(node, 'port', bytes(300), stamp, bits=8)
@@ -545,3 +535,75 @@ def test_emit_ping_skips_implausible_nadir_values():
     # degenerate: non-positive v1 -> skipped
     GarminSidescanNode._emit_ping(node, ScanLine(2, b'xx', stamp, sub(0.0, 21.0), 16))
     assert len(published) == 1
+
+
+# ----- control surface: marine_control only (issue #64) --------------------
+
+def test_node_import_does_not_load_radar_control_msgs():
+    """
+    Importing the node module must not pull in marine_radar_control_msgs.
+
+    The radar-style control surface is retired; marine_control is the only
+    control surface. A fresh interpreter is needed because another test in
+    this session could have imported the package already. It inherits the
+    test environment (no -I), since PYTHONPATH carries rclpy and this package.
+    """
+    code = (
+        'import sys\n'
+        'import garmin_sidescan.node\n'
+        "sys.exit(1 if 'marine_radar_control_msgs' in sys.modules else 0)\n")
+    result = subprocess.run(
+        [sys.executable, '-c', code], capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+class _QuietSocket:
+    """Multicast socket stand-in: every read times out, as on a silent network."""
+
+    def recvfrom(self, _bufsize):
+        """Wait briefly, then time out like the real socket's 1.0 s timeout."""
+        time.sleep(0.05)
+        raise socket.timeout()
+
+    def close(self):
+        """Nothing to release."""
+
+
+def test_node_exposes_transmit_and_range_only_through_marine_control():
+    """
+    The constructed node offers transmit and range_m on the marine_control panel.
+
+    The ControlSet it publishes is what rqt_marine_control renders, so it must
+    carry both controls with their types, units and range bounds. The retired
+    radar-style endpoints (~/state publisher, ~/change_state subscription) must
+    not be created. The sockets and TCP sends are faked; no device is needed.
+    """
+    rclpy.init()
+    try:
+        with patch.object(GarminSidescanNode, '_open_mcast',
+                          lambda _self, _group, _port: _QuietSocket()), \
+                patch.object(GarminSidescanNode, '_send', lambda _self, _data: True):
+            node = GarminSidescanNode()
+            try:
+                controls = node._control_server.build_control_set()
+                items = {item.name: item for item in controls.items}
+                assert sorted(items) == ['range_m', 'transmit']
+                assert items['transmit'].type == ControlItem.TYPE_BOOL
+                assert items['transmit'].group == 'sonar'
+                assert items['range_m'].type == ControlItem.TYPE_FLOAT
+                assert items['range_m'].units == 'm'
+                assert items['range_m'].group == 'sonar'
+                assert items['range_m'].max_value == float(
+                    node.get_parameter('range_max_m').value)
+
+                ns = node.get_fully_qualified_name()
+                published = {pub.topic_name for pub in node.publishers}
+                subscribed = {sub.topic_name for sub in node.subscriptions}
+                assert f'{ns}/control/state' in published
+                assert f'{ns}/control/change' in subscribed
+                assert f'{ns}/state' not in published
+                assert f'{ns}/change_state' not in subscribed
+            finally:
+                node.destroy_node()
+    finally:
+        rclpy.try_shutdown()

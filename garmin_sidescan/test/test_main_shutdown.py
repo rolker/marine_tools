@@ -106,8 +106,7 @@ def _status_node(context, exc):
     return types.SimpleNamespace(
         context=context, _transmitting=False, _sound_speed=1500.0,
         _ping_count={'port': 0, 'stbd': 0, 'down': 0},
-        _pub_status=types.SimpleNamespace(publish=_raise),
-        _publish_control_set=lambda: None)
+        _pub_status=types.SimpleNamespace(publish=_raise))
 
 
 def test_reconcile_is_quiet_once_the_context_is_shut_down():
