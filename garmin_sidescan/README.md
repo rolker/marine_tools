@@ -51,8 +51,8 @@ keepalive that sustains pinging.
 `239.254.2.2:50050` (`8e03`: transmit flag + depth). **Config** the chartplotter
 broadcasts on `239.254.2.11:51000` (`e5/e7 08` named key/value "CDP" — owns
 range/freq/schedule). **Control to the sonar:** unicast TCP `172.16.3.0:50227`
-(`d2 07 ef be` frames — transmit/range/TVG; works on both generations) — the
-path this driver uses, sidestepping CDP. With `debug_raw` on, the driver also
+(`d2 07 ef be` frames — transmit/range on both generations; TVG/interference
+GCV-10 only) — the path this driver uses, sidestepping CDP. With `debug_raw` on, the driver also
 captures the `:50050` and `:51000` streams so a wet run is fully re-decodable
 offline (e.g. to pin the depth-field encoding).
 
