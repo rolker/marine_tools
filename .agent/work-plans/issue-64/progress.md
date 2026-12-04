@@ -213,3 +213,24 @@ Record nit: the revision's `## Plan Authored` **When** (2026-12-04 09:00 -05:00)
 - Build (M2): `MAKEFLAGS=-j4 ./build.sh --parallel-workers 2 --packages-up-to garmin_sidescan` gave `Summary: 1 package finished`.
 - Test (M2): `./test.sh --parallel-workers 2 --packages-select garmin_sidescan` gave `98 passed, 16 warnings` / `Summary: 98 tests, 0 errors, 0 failures, 0 skipped`, with flake8 and pep257 included. The first run failed pep257/flake8 D205/D400 on the reworded `_request_transmit` docstring; that was fixed in `ce5c0c5`.
 - Left open, outside this pass: the merge-order note for the PR (rolker/rqt_operator_tools#82, and the `unh_echoboats_project11` `bizzyboat.yaml` L952 record-list swap to `.../garmin_sidescan/control/state`). Nothing was pushed.
+
+## Local Review (Pre-Push)
+**Status**: complete
+**When**: 2026-12-04 08:59 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Verdict**: changes-requested
+
+**Branch**: feature/issue-64 at `6727937`
+**Base**: origin/jazzy
+**Depth**: Deep (reason: 275 changed lines outside .agent, 200+; ci.yml override trigger)
+**Must-fix**: 2 | **Suggestions**: 3
+**Round**: 1 | **Ship**: continue — round 1: 2 must-fix; first round always re-reviews after fixes
+
+Specialists: static (ament_flake8, ament_pep257, yamllint, xmllint: clean; 56 focused tests pass), governance, plan drift, Claude adversarial, Gemini (ran, complete), Codex (ran, complete). `verify_range_scale.py` topic, type, item name (`range_m`) and value format (`repr(float)`) checked against marine_control_py `ControlServer` source: match. Not running it on a bag is acceptable. Skipping the second README sentence under Protocol notes is acceptable: the Operator controls paragraph says it, and gcv_protocol.md keeps the rows. Out of scope, for the PR text: bizzyboat.yaml L952 record `.../garmin_sidescan/control/state` (and stale comment L936-937); rqt_operator_tools#82 merge order.
+
+### Findings
+- [ ] (must-fix) tools/README.md still says the overlay comes from the `state` topic's commanded-range mirror; name `control/state` `range_m` and say pre-migration bags omit it (Claude adversarial + Codex) — `garmin_sidescan/tools/README.md:31-32`
+- [ ] (must-fix) README Operator controls overstates: the transmit row says "reconciled from the device ... so the panel never lies", but the reconcile mirrors the driver's command-tracked `_transmitting`, not the device status frame (`_device_transmitting`); and "a launch override reach the same controls" is false for `transmit` (the reconcile reverts it; startup is `transmit_on_startup`) (Codex) — `garmin_sidescan/README.md:99-103`
+- [ ] (suggestion) `_commanded_range_m` starts at the `range_m` parameter before the startup range send, so a failed startup send still leaves it set (pre-existing on jazzy); init to 0.0 or reword the comment that says it is set on success (Gemini) — `garmin_sidescan/garmin_sidescan/node.py:428`
+- [ ] (suggestion) README range row: say that runtime values outside `range_min_m`..`range_max_m` (and 0) are now rejected, not clamped as the radar path did (Claude adversarial) — `garmin_sidescan/README.md:104`
+- [ ] (suggestion) Pre-existing race, follow-up issue rather than this PR: the startup thread's range send can overwrite an operator `range_m` set during the ~0.9 s OFF repeats, leaving `control/state` showing the operator value (Codex) — `garmin_sidescan/garmin_sidescan/node.py:565`
