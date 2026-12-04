@@ -382,3 +382,22 @@ Codex ran and completed (EXIT=0). Findings are Codex's, judged by the lead; the 
 - [x] (must-fix) Companion-change list in the PR body misses `bizzyboat_project11/scripts/record_sidescan_debug.sh` (unh_echoboats_project11), which still records `${NODE}/change_state` (L40) and `${NODE}/state` (L49); it must record `control/change` and `control/state` or new debug captures lose the range overlay and command history — PR body, merge-order section (resolved by the host: the PR 105 body now lists `unh_echoboats_project11` `bizzyboat_project11/scripts/record_sidescan_debug.sh` L40/L49 (`change_state`/`state` → `control/change`/`control/state`) as a companion change; no repo change)
 - [x] (suggestion) `range_m` descriptor advertises 0.0..range_max_m, so the now-sole panel offers values below range_min_m that the node rejects; expose the real runtime bounds while keeping the startup 0 sentinel (predates this PR; design call) — `garmin_sidescan/garmin_sidescan/node.py:352` (deferred: predates this branch and is a design call (0 is the startup sentinel); parked by the host for an owner-approved follow-up)
 - [x] (suggestion) The import-only test passes even if the marine_control bindings vanish; add a node-level check that `transmit` and `range_m` are bound and the retired endpoints are absent — `garmin_sidescan/test/test_safety.py:551`
+
+## Implementation
+**Status**: complete
+**When**: 2026-12-04 09:17 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+
+**PR**: #105 at `129e0c1`
+**Addressed**: Local Review at `d353a18` (2026-12-04 09:12 -05:00)
+**Commits**: e50f842, 129e0c1
+
+### Actions
+- [x] PR body companion-change list missed `record_sidescan_debug.sh` — PR body, merge-order section (resolved by the host: PR 105 body now lists `unh_echoboats_project11` `bizzyboat_project11/scripts/record_sidescan_debug.sh` L40/L49 `change_state`/`state` → `control/change`/`control/state`; no repo change)
+- [x] Import-only test would pass if the marine_control bindings vanished — `garmin_sidescan/test/test_safety.py:551`: new `test_node_exposes_transmit_and_range_only_through_marine_control` builds a real node (sockets and `_send` faked, as in `test_shutdown_joins.py`), checks the ControlSet carries `transmit` (bool, group sonar) and `range_m` (float, m, max = `range_max_m`), that `~/control/state` and `~/control/change` exist, and that `~/state` and `~/change_state` do not. Mutation check: removing the `range_m` binding makes it fail.
+- [x] `range_m` descriptor allows 0.0 below `range_min_m` — `garmin_sidescan/garmin_sidescan/node.py:352` (deferred: predates this branch and is a design call (0 is the startup sentinel); parked by the host for an owner-approved follow-up)
+
+### Checks
+- `MAKEFLAGS=-j4 ./build.sh --parallel-workers 2 --packages-up-to garmin_sidescan`: `Summary: 1 package finished`
+- `./test.sh --parallel-workers 2 --packages-select garmin_sidescan`: `99 passed` / `Summary: 99 tests, 0 errors, 0 failures, 0 skipped`
+- Untracked `review-*` files under `.agent/work-plans/issue-64/` left uncommitted. Not pushed.
