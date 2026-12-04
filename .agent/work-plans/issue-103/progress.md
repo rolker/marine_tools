@@ -273,3 +273,20 @@ CI note for the owner: `.github/workflows/ci.yml:46-47, :71-72` still clones mar
 **Decided-by**: owner ("Yes for all", Stage B item Q4) and host (pre-push review approved, round 1)
 **After**: publish
 **Decision**: publish
+
+## Integrated Review
+**Status**: complete
+**When**: 2026-12-04 14:31 -05:00
+**By**: Claude Code Agent (claude-haiku-5-5)
+**Reviews-read**: none
+
+**PR**: #108 at `61bf700`
+**Sources**: 3 (Local Review (Pre-Push) rounds 1-2 and the 14:23 Local Review (Pre-Push), all approved at HEAD; CI rollup)
+**Cross-source confirmations**: 0
+**CI**: all-pass
+
+### Findings
+- none open
+
+### False positives
+- none
