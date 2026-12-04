@@ -265,3 +265,11 @@ CI note for the owner: `.github/workflows/ci.yml:46-47, :71-72` still clones mar
 - Links resolve on rolker/garmin_sidescan jazzy: repo root, README.md (section "Timestamps and time sync" exists), docs/gcv_protocol.md, tools/garmin_marine_network_proxy.ps1, tools/install_proxy_service.ps1.
 - README package descriptions match each package.xml/README (bag_analysis, kongsberg_em_bridge, sound_speed_bridge, zda_serial_bridge, marine_tools node exists).
 - No .github change in the branch. Note (non-blocking): .github/workflows/ci.yml comment still says "garmin_sidescan's ControlServer"; stale wording only, outside this scope.
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 14:23 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: owner ("Yes for all", Stage B item Q4) and host (pre-push review approved, round 1)
+**After**: publish
+**Decision**: publish
