@@ -95,12 +95,15 @@ library (ADR-0003): the node declares them as parameters with descriptors and
 binds them to a `ControlServer`, which publishes a `ControlSet` on
 `control/state` and applies inbound `ControlValue` changes on `control/change`.
 `rqt_marine_control` renders the panel; the udp_bridge carries it to the operator
-station. (Changing a control is just a parameter set, so `ros2 param set` and a
-launch override reach the same controls.)
+station. Changing a control at runtime is just a parameter set, so
+`ros2 param set` reaches the same controls as the panel. At launch only
+`range_m` takes an override (sent once at startup when above 0); transmit at
+startup comes from `transmit_on_startup`, and a launch override of `transmit` is
+reverted by the reconcile timer to the driver's own transmit state.
 
 | Control | Parameter | Type | Range | Notes |
 |---------|-----------|------|-------|-------|
-| transmit | `transmit` | bool | — | holds the **actual** transmit state, reconciled from the device by a 0.5 s timer so the panel never lies |
+| transmit | `transmit` | bool | — | mirrors the driver's last commanded transmit state (a failed OFF still reads as on), reconciled by a 0.5 s timer; not read from the device status frame — a disagreement with that frame is a WARN on the `garmin_sidescan: transmit` diagnostic |
 | range | `range_m` | float (m) | `range_min_m`..`range_max_m` | display range; `0` leaves the device default at startup |
 
 The TCP command protocol also supports TVG / interference frames. These are

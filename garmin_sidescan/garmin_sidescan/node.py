@@ -350,8 +350,9 @@ class GarminSidescanNode(Node):
                              'default at startup; effective minimum is range_min_m).'),
                 floating_point_range=[
                     FloatingPointRange(from_value=0.0, to_value=range_max, step=0.0)]))
-        # transmit on/off as a bridgeable marine_control. Holds ACTUAL transmit
-        # state, reconciled by a timer so the operator panel never lies.
+        # transmit on/off as a bridgeable marine_control. Mirrors the driver's
+        # commanded transmit state (_transmitting, where a failed OFF stays on),
+        # reconciled by a timer; the device status frame is not read here.
         self.declare_parameter(
             'transmit', False,
             ParameterDescriptor(description='Sonar transmit on/off.'))
