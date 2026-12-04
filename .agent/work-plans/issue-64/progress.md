@@ -332,3 +332,18 @@ Each sentence checked against node.py and commands.py: the overlay reads the `ra
 - [x] transmit row now "tracked transmit state (a failed OFF reads on, a failed ON keeps the previous state) ... not taken from the device status frame"; node.py comment says the status frame is not used for this parameter and `_on_status` reads it only for the transmit diagnostic — `garmin_sidescan/README.md:106`, `garmin_sidescan/garmin_sidescan/node.py:353-357`
 - [x] README overview TCP line now "transmit/range on both generations; TVG/interference GCV-10 only" — `garmin_sidescan/README.md:54-55`
 - [x] startup range send vs operator `range_m`, no range reconcile — `garmin_sidescan/garmin_sidescan/node.py:565` (deferred: predates the branch; parked for the owner-approved follow-up issue, unchanged this pass)
+
+## Local Review
+**Status**: complete
+**When**: 2026-12-04 09:08 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Verdict**: approved
+
+**PR**: #105 at `14d4852`
+**Depth**: Light (reason: narrow re-review of the fix diff 8ea5cee..14d4852 per handoff: 3 files, +12/-9, docs and one code comment; no cross-model reviewers per handoff)
+**Must-fix**: 0 | **Suggestions**: 0
+
+Each of the three Integrated Review suggestions is closed, checked against the code at the head: the tools README overlay matches verify_range_scale.py:133 (reads the `range_m` item of `control/state`) and the failed-startup-send note matches node.py:568-572 (`_commanded_range_m` only set on success, parameter keeps the launch value); the transmit row and the node.py comment match `transmit_state_after` (failed ON returns `prior`) and `_on_status`/`_device_transmitting`, used only by the transmit diagnostic (node.py:968); the overview TCP line now agrees with commands.py (TVG and interference encoders GCV-10 only) and README.md:111-112. No new contradictions introduced. Cross-model: skipped (narrow fix check, per handoff). The four untracked review-* files remain uncommitted.
+
+### Findings
+- [ ] No issues found. LGTM.
