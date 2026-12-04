@@ -128,3 +128,45 @@ Outward steps for owner gate 1 (none done):
 2. Add the remote to the scratch repo and push branch `jazzy` only.
 3. Add CI: move `ci/ci.yml.proposed` to `.github/workflows/ci.yml` (web UI, or after `gh auth refresh -s workflow`). Until then the repo has no CI.
 4. Set up the gitcloud `field/garmin_sidescan` mirror (needed before the OPERATOR and BOAT manifest PRs merge).
+
+## Local Review (Pre-Push)
+**Status**: complete
+**When**: 2026-12-04 14:05 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Verdict**: changes-requested
+**Round**: 1
+
+Target: scratch repo `/home/roland/agent_workspace/.agent/scratchpad/garmin_sidescan_repo/repo`, branch `jazzy`, the 10 new commits `0e825fe..95aa87b`. File:line below refer to that repo at `95aa87b`.
+
+Split faithfulness: pass. Tree of `0e825fe^` = `f144208` = `marine_tools 4c0b8fb:garmin_sidescan`; the diff is empty.
+
+Checked and fine: LICENSE (BSD-3-Clause, (c) 2026 University of New Hampshire) matches `package.xml`/`setup.py` `BSD-3-Clause`. Xacro rotations verified by hand (port +Z = [0, cos g, -sin g], starboard [0, -cos g, -sin g], down and nadir axes point down); default `name` `garmin_sidescan` = node.py:296 `frame_id`; `_nadir` = node.py:392. `setup.py` installs `urdf/`, deps added. `.repos`: `rolker/marine_control` is public, branch `jazzy`, and its three packages need only binary deps; `rqt_operator_tools` left commented out is right. CI proposal is sound apart from S9. `/diagnostics`, `debug/raw_status`/`raw_config` and the removed sound-speed subscription now match node.py.
+
+Cross-model: Codex ran once on the 10-commit diff (Gemini skipped). Its confirmed findings are merged below. Rejected or downgraded: "transmit-safety guarantee" (README.md:251; the README already says the dry-transducer stop is unconfirmed, and the startup-failure case is S3); `<GCV IP>` placeholders not valid bash (a doc convention); a path with spaces breaking `Command` (the standard ROS pattern).
+
+### Must-fix
+- **M1** Project host names, and those hosts' addresses as defaults, in the proxy tools. This breaks the no-project-hosts rule, and an outside user who runs the defaults gets one specific install's wiring. `tools/garmin_marine_network_proxy.py:6-12,36,40,256` (gabby, mercat, "BRIDGE"); defaults at `:213` (`172.16.55.235`, mercat's NIC), `:220` (`192.168.20.8`), `:223` (`192.168.20.5`, gabby). `tools/garmin_marine_network_proxy.ps1:7-13,38,53,61,65,75,80,81,108`. `tools/README.md:69-70` ("e.g. mercat", "e.g. gabby") and the default-wiring note at `tools/README.md:113-116`. Fix: neutral roles ("relay host", "ROS host"), and make the install-specific addresses required arguments or documented placeholders instead of defaults. The protocol-fixed defaults (GCV IP, groups, ports) can stay.
+- **M2** `docs/gcv_protocol.md:16` ("Captures (gabby, ...)") and `:512` ("same gabby clock") still name a project host. Commit fc0aff6 cleaned line 514 but missed these two. Fix: "the ROS host".
+- **M3** `README.md:202`: the topic table tells consumers `range = sound_speed·bins/(2·sample_rate)`. The driver derives `sample_rate` from the full 2048-sample grid and publishes `sample0` (node.py:900-932), so the right formula is `sound_speed·(sample0 + j)/(2·sample_rate)`, as README.md:342 says. The landing page contradicts itself, and a consumer who follows the table mis-scales every sample. (Pre-existing text; it now reaches outside readers.) Also `docs/gcv_protocol.md:228` (`bin_size = v2 / n_bins`): align it or label it as the grid-free view.
+
+### Should-fix
+- **S1** `README.md:232`: "the udp_bridge carries it to the operator station" describes a Project11 component as part of the system. Reword as an option ("a bridge such as udp_bridge can carry it to a remote station") or drop it.
+- **S2** `README.md:376-377`: Status says the GCV-20 still needs "live ... validation over a real bottom". That contradicts `README.md:23` ("used in survey (2026)") and the GCV-20 wet captures in `docs/gcv_protocol.md:24-27`. Bring it up to date. The follow-up issues it mentions live in marine_tools.
+- **S3** `README.md:56,68`: without a GCV the startup OFF send fails. The node then logs ERROR "could not assert transmit OFF", publishes `transmitting: true` and raises the transmit diagnostic (node.py:542-561). The quick start says only that the node "still starts". Say what a run without hardware looks like, so an outside tester does not read it as a fault.
+- **S4** `README.md:107` and the diagram at `:88-100` say the status stream `8e03` carries "transmit flag + depth" and CDP config "owns range". decode.py:94-108 reads only the transmit flag, and `docs/gcv_protocol.md:444-455` records that CDP carries no range field. `tools/garmin_marine_network_proxy.py:25` repeats "carries the active range under auto-range".
+- **S5** `README.md:198`: "Published (relative to the node namespace)" is wrong. These are node-private (`~/`) names, resolving to `/garmin_sidescan/...`, and `/diagnostics` is absolute (node.py:459-484).
+- **S6** `setup.py:23`: the description still says "sound-speed safety". The driver has no sound-speed interlock (README.md, Transmit safety).
+- **S7** `README.md:26`: the GCV-10 row says "8-bit samples", but only its side-scan is 8-bit. The down-look is a 16-bit echo layer (node.py:446-447, decode.py:570-582).
+- **S8** `test/test_xacro.py:88-89`: `_close` zips, so a short or empty vector passes. Add a length check. Codex mutated the rendered joints in memory (type `continuous`, zero translation) and all six tests still passed. Assert joint type `fixed` and the example mount translation.
+- **S9** `ci/ci.yml.proposed:53`: `rosdep install ... -r` continues past unresolved keys, while the README install (no `-r`) would stop. Drop `-r` so CI exercises the documented path.
+- **S10** `README.md:206`: "driver versions before 2026-06-15" is a deployment logging date. The driver added the topic in fb8c76b on 2026-06-13 (marine_tools #37). Say "driver versions before marine_tools #37".
+- **S11** `launch/example.launch.py:34-44,59-74`: `prefix`/`name` exist in `urdf/example.urdf.xacro:7-8` but the launch does not expose them, and the driver `frame_id` and static TF frames are hard-coded. Either plumb a `prefix` argument through all three, or say in README.md:71 that the example is unprefixed.
+- **S12** `README.md:30-40` install: add the first-use prerequisites (`source /opt/ros/jazzy/setup.bash`, `rosdep init` and `rosdep update`, colcon from `ros-dev-tools`).
+- **S13** The shutdown finding from Stage A is pre-existing and not caused by the move. A second SIGINT raises KeyboardInterrupt in `_join_workers` and skips the shutdown OFF (node.py:1091/1128). Agree it should be filed on the new repo after gate 1. The example launch makes it the quick-start path, so it should not wait long.
+
+### Nits (no action required)
+- The `.agent/work-plans/issue-28/` and `issue-48/progress.md` files came over with the split. They are fine as history; the owner may choose to drop them from the public repo.
+- `README.md:205` "M3-validated" means nothing to an outsider. Say "validated against a multibeam".
+- `README.md:151` "A mounting drawing is to come."
+- `AGENTS.md:49` "no vendor trademarks in names or topics" reads oddly in a repo named `garmin_sidescan`. Scope it to topics and parameters.
+- The links to `unh_echoboats_project11` (README.md:73,393) and the provenance issue references in the xacro comment (`urdf/garmin_sidescan.xacro:43,58,64`) are allowed.
