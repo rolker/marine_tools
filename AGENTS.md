@@ -41,10 +41,12 @@ Robustness is not optional.
 ## Review Context — marine_tools
 
 - **Sensor bridges and survey tooling**: drivers here speak vendor and
-  reverse-engineered wire protocols (Garmin GCV sidescan, Kongsberg EM
-  datagrams, ZDA/sound-speed serial). Byte-level protocol changes need
-  capture or bag evidence — for the Garmin protocol, `gcv_protocol.md` in
-  this repo is the authoritative reference.
+  reverse-engineered wire protocols (Kongsberg EM datagrams, ZDA/sound-speed
+  serial). Byte-level protocol changes need capture or bag evidence. The
+  Garmin GCV sidescan driver moved to
+  [rolker/garmin_sidescan](https://github.com/rolker/garmin_sidescan); its
+  `docs/gcv_protocol.md` is the authoritative Garmin protocol reference.
+  `bag_to_xtf` in `bag_analysis` still reads that driver's recorded topics.
 - **Driver conventions** (learned the hard way): mounting/orientation
   belongs in TF/`frame_id`, not parameters; no vendor trademarks in names
   or topics; shared-repo drivers ship *generic* launch files and node

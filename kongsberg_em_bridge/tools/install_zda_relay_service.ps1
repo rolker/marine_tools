@@ -13,7 +13,8 @@
     while the M3 topside software is also reading the same COM port.
 
     Run from an elevated (Administrator) PowerShell. Re-running reinstalls cleanly.
-    Models the garmin_sidescan install_proxy_service.ps1.
+    Models tools/install_proxy_service.ps1 in
+    https://github.com/rolker/garmin_sidescan.
 
 .PARAMETER Nssm
     Path to nssm.exe (default: 'nssm' on PATH). Install NSSM first, e.g.
