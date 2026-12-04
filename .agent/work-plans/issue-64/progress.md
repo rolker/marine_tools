@@ -416,3 +416,20 @@ Both actioned cold-read findings are closed. The PR body's new companion-change 
 
 ### Findings
 - [ ] No issues found. LGTM.
+
+## Integrated Review
+**Status**: complete
+**When**: 2026-12-04 09:18 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Reviews-read**: none
+
+**PR**: #105 at `6a0298d`
+**Sources**: 2 (Local Review @ `c4bd171` (covers 6a0298d via bookkeeping), CI rollup)
+**Cross-source confirmations**: 0
+**CI**: pending
+
+Third triage, after the cold read at `eb310f6` (changes-requested) and its round-3 convergence check. No GitHub reviews or conversation comments on the PR (no Copilot review requested; not a gap). The Local Review at `c4bd171` approved with 0 findings and covers the head (6a0298d differs only in this issue's progress.md). The cold read's three items are closed or parked, spot-checked here: the PR body's companion-change list now names `unh_echoboats_project11` `bizzyboat_project11/scripts/record_sidescan_debug.sh` (L40/L49 `change_state`/`state` → `control/change`/`control/state`), and the PR body carries a `## Decision summary`; `garmin_sidescan/test/test_safety.py:572` holds the new node-level binding test (e50f842). The range_m descriptor lower bound and the startup range send stay deferred for owner-approved follow-ups, as ruled earlier. The `sources` helper reports only the round-2 pre-push entry at `9c511c0` as stale; its findings were ruled at `a99de07` and fixed. CI: build-and-test on c4bd171 (code head) and 6a0298d still in progress at triage; eb310f6, 244a9f5, 14d4852 and a99de07 passed.
+
+### Findings
+
+### False positives
