@@ -251,3 +251,17 @@ Results:
 Leftover references, kept on purpose: code comments citing garmin_sidescan as precedent (sound_speed_bridge node.py:546, :833, test_node.py:1095, test_shutdown_guard.py:10; zda_serial_bridge node.py:494, test_shutdown_guard.py:10; kongsberg_em_bridge node.py:116, :128, :664, test_main_shutdown.py:28) and the bag_to_xtf topic defaults. The package name is unchanged, so they stay correct.
 
 CI note for the owner: `.github/workflows/ci.yml:46-47, :71-72` still clones marine_control (marine_control_py, marine_control_interfaces) with a comment saying garmin_sidescan needs it. No remaining package uses marine_control; drop the clone and comment by hand (our token cannot push workflow files).
+
+## Local Review (Pre-Push)
+
+**Status**: complete
+**When**: 2026-12-04 14:23 -05:00
+**By**: claude-code (claude-sonnet-5-5)
+**Verdict**: approved
+**Round**: 1
+
+- Removed tree: file list of 4c0b8fb garmin_sidescan equals the new repo's 0e825fe^ tree exactly (no diff).
+- No build/run dependency left: no garmin refs in any package.xml/setup.py/CMakeLists/launch/yaml; remaining mentions are comments, docs, and default topic-name strings in bag_to_xtf (data only).
+- Links resolve on rolker/garmin_sidescan jazzy: repo root, README.md (section "Timestamps and time sync" exists), docs/gcv_protocol.md, tools/garmin_marine_network_proxy.ps1, tools/install_proxy_service.ps1.
+- README package descriptions match each package.xml/README (bag_analysis, kongsberg_em_bridge, sound_speed_bridge, zda_serial_bridge, marine_tools node exists).
+- No .github change in the branch. Note (non-blocking): .github/workflows/ci.yml comment still says "garmin_sidescan's ControlServer"; stale wording only, outside this scope.
