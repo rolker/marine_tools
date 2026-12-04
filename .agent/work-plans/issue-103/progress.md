@@ -219,3 +219,13 @@ Target: scratch repo `/home/roland/agent_workspace/.agent/scratchpad/garmin_side
 - **Nits** resolved: issue-28/48 work plans gone (`git ls-files` finds no work-plans), "M3-validated" reworded, AGENTS.md trademark rule scoped to topic and parameter names.
 - **New inaccuracy**: none found in the README passages the fixes touched.
 - **Scrub grep**: only `unh_echoboats_project11` hits (README.md:93, :421; xacro comments :58, :64, issue references to that repo, which are allowed provenance). No gabby, mercat, bizzy, macors, 192.168.20 or 172.16.55.
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 14:15 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: owner ("Create and push (Recommended)", gate 1)
+**After**: publish
+**Decision**: publish
+
+Done: public https://github.com/rolker/garmin_sidescan created, default branch jazzy, jazzy pushed at 6a60b15 (126 commits). No CI yet; ci/ci.yml.proposed waits for the owner (the token has no workflow scope). Stage B steps each wait for the owner.
